@@ -29,17 +29,23 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Download repository archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir source
+          curl --fail --location \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/poprak/Prom-hotel-zaza/tarball/main" \
+            | tar -xz --strip-components=1 -C source
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           # Upload entire repository
-          path: '.'
+          path: 'source'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
