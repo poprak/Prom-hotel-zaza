@@ -368,7 +368,10 @@ declare
   open_repairs integer;
   new_id uuid;
 begin
-  select * into asset from public.pm_assets where public_token = token;
+  -- Lock this asset so concurrent QR reports queue up. The cap below then
+  -- sees rows the previous caller already inserted, instead of all of them
+  -- passing the count and each enqueueing a repair notice.
+  select * into asset from public.pm_assets where public_token = token for update;
   if not found then
     raise exception 'ไม่พบอุปกรณ์จาก QR นี้' using errcode = 'P0001';
   end if;
