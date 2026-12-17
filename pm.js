@@ -282,10 +282,17 @@
         db.orders.forEach(order => { if (order.plan_id === id) order.plan_id = null; });
       },
       async insertOrder(input) {
-        if (input.kind === "pm" && input.plan_id && db.orders.some(order => order.plan_id === input.plan_id && order.kind === "pm" && OPEN.has(order.status))) {
-          const err = new Error("duplicate");
-          err.code = "23505";
-          throw err;
+        if (input.kind === "pm") {
+          const plan = db.plans.find(item => item.id === input.plan_id);
+          const due = String(input.due_date || "").slice(0, 10);
+          if (!plan || !plan.active || plan.asset_id !== input.asset_id || String(plan.next_due_date).slice(0, 10) !== due || due > today()) {
+            throw new Error("สร้างใบงานได้เฉพาะแผนที่ถึงกำหนด");
+          }
+          if (db.orders.some(order => order.plan_id === input.plan_id && order.kind === "pm" && OPEN.has(order.status))) {
+            const err = new Error("duplicate");
+            err.code = "23505";
+            throw err;
+          }
         }
         const order = {
           id: crypto.randomUUID(),
@@ -312,7 +319,7 @@
       async updateOrder(id, patch) {
         const order = db.orders.find(item => item.id === id);
         if (!order) throw new Error("ไม่พบใบงาน");
-        if (order.status === "เสร็จสิ้น") throw new Error("งานนี้ปิดแล้ว");
+        if (order.status === "เสร็จสิ้น" || order.status === "ยกเลิก") throw new Error("งานนี้ปิดแล้ว");
         const previous = order.status;
         order.checklist = patch.checklist || order.checklist;
         order.notes = patch.notes ?? order.notes;
@@ -321,7 +328,7 @@
           order.completed_at = new Date().toISOString();
           order.completed_by = userId();
         }
-        if (previous !== "เสร็จสิ้น" && order.status === "เสร็จสิ้น" && order.kind === "pm" && order.plan_id) {
+        if (previous !== "ยกเลิก" && previous !== "เสร็จสิ้น" && order.status === "เสร็จสิ้น" && order.kind === "pm" && order.plan_id) {
           const plan = db.plans.find(item => item.id === order.plan_id);
           if (plan) plan.next_due_date = logic().nextDue(today(), plan.frequency, plan.interval_days);
           enqueue("completed", order, order.title);
@@ -442,21 +449,32 @@
       mode: "supabase",
       async load() {
         const db = client();
+        const pageSize = 1000;
+        async function fetchAll(build) {
+          const rows = [];
+          for (let from = 0; ; from += pageSize) {
+            const { data, error } = await build().range(from, from + pageSize - 1);
+            if (error) fail(error);
+            const batch = data || [];
+            rows.push(...batch);
+            if (batch.length < pageSize) return rows;
+          }
+        }
         const [assets, plans, orders, photos, settings, outbox] = await Promise.all([
-          db.from("pm_assets").select("id,name,building,floor,location_detail,category,notes,photo_path,public_token,is_sample,created_at").order("name"),
-          db.from("pm_plans").select("id,asset_id,task_name,checklist,frequency,interval_days,next_due_date,active,is_sample").order("next_due_date"),
-          db.from("pm_work_orders").select("id,asset_id,plan_id,kind,title,checklist,status,due_date,notes,reporter_name,reporter_contact,completed_at,completed_by,is_sample,created_at").order("created_at", { ascending: false }),
-          db.from("pm_photos").select("id,work_order_id,storage_path,file_name,content_type,created_at"),
+          fetchAll(() => db.from("pm_assets").select("id,name,building,floor,location_detail,category,notes,photo_path,public_token,is_sample,created_at").order("name").order("id")),
+          fetchAll(() => db.from("pm_plans").select("id,asset_id,task_name,checklist,frequency,interval_days,next_due_date,active,is_sample").order("next_due_date").order("id")),
+          fetchAll(() => db.from("pm_work_orders").select("id,asset_id,plan_id,kind,title,checklist,status,due_date,notes,reporter_name,reporter_contact,completed_at,completed_by,is_sample,created_at").order("created_at", { ascending: false }).order("id", { ascending: false })),
+          fetchAll(() => db.from("pm_photos").select("id,work_order_id,storage_path,file_name,content_type,created_at").order("created_at").order("id")),
           db.from("pm_notification_settings").select("id,enabled,channel,destination,note").eq("id", 1).maybeSingle(),
           db.from("pm_notification_outbox").select("id,work_order_id,event,channel,destination,summary,status,created_at").order("created_at", { ascending: false }).limit(30)
         ]);
-        const error = [assets, plans, orders, photos, settings, outbox].map(result => result.error).find(Boolean);
+        const error = [settings, outbox].map(result => result.error).find(Boolean);
         if (error) fail(error);
         return {
-          assets: assets.data || [],
-          plans: plans.data || [],
-          orders: orders.data || [],
-          photos: photos.data || [],
+          assets,
+          plans,
+          orders,
+          photos,
           settings: settings.data || { id: 1, enabled: false, channel: "none", destination: "", note: "" },
           outbox: outbox.data || []
         };
@@ -809,12 +827,12 @@
     const rows = (ui.model.assets || []).map(asset => {
       const mine = (ui.model.orders || []).filter(order => order.asset_id === asset.id);
       const part = logic().reportForMonth(mine, ui.reportMonth, today());
-      const last = mine.find(order => order.status === "เสร็จสิ้น");
+      const last = mine.filter(order => order.status === "เสร็จสิ้น" && order.completed_at).sort((a, b) => String(b.completed_at).localeCompare(String(a.completed_at)))[0];
       return { asset, done: part.completed.length, late: part.overdue.length, last };
     });
     const [year, month] = ui.reportMonth.split("-").map(Number);
     const monthName = new Intl.DateTimeFormat("th-TH", { month: "long", year: "numeric" }).format(new Date(year, month - 1, 1));
-    return `<div class="pm-cal"><div class="calendar-toolbar"><div class="month-label">${esc(monthName)}</div><button type="button" class="btn secondary" data-pm="report-prev">‹ เดือนก่อน</button><button type="button" class="btn secondary" data-pm="report-next">เดือนถัดไป ›</button><button type="button" class="btn secondary wide" data-pm="download-report">ดาวน์โหลด Excel</button></div></div><section class="summary"><div class="metric"><div class="metric-label">เสร็จในเดือนนี้</div><div class="metric-value" style="color:var(--green)">${report.completed.length}</div></div><div class="metric"><div class="metric-label">เกินกำหนดในเดือนนี้</div><div class="metric-value" style="color:var(--red)">${report.overdue.length}</div></div><div class="metric"><div class="metric-label">ยังค้างเกินกำหนด</div><div class="metric-value">${report.stillOverdue.length}</div></div></section><div class="pm-bars"><div class="pm-bar-line"><span>เสร็จ</span><div class="pm-bar"><span class="done" style="width:${Math.round(report.completed.length / max * 100)}%"></span></div><strong>${report.completed.length}</strong></div><div class="pm-bar-line"><span>เกินกำหนด</span><div class="pm-bar"><span class="overdue" style="width:${Math.round(report.overdue.length / max * 100)}%"></span></div><strong>${report.overdue.length}</strong></div><p class="muted">เกินกำหนดนับงานที่ครบในเดือนนี้และยังไม่ปิด หรือปิดหลังวันครบกำหนด งานที่เสร็จช้าจะถูกนับทั้งสองช่อง</p></div><div class="table-wrap"><table class="report"><thead><tr><th>ทรัพย์สิน</th><th>เสร็จ</th><th>เกินกำหนด</th><th>ปิดล่าสุด</th></tr></thead><tbody>${rows.map(row => `<tr><td><button type="button" class="link-btn" data-pm="open-asset" data-id="${esc(row.asset.id)}">${esc(row.asset.name)}</button></td><td>${row.done}</td><td>${row.late}</td><td>${esc(row.last ? formatStamp(row.last.completed_at) : "—")}</td></tr>`).join("")}</tbody></table></div><section class="section"><h2>ประวัติตามทรัพย์สิน</h2>${historyList(ui.assetId ? (ui.model.orders || []).filter(order => order.asset_id === ui.assetId) : (ui.model.orders || []).slice(0, 12))}</section>`;
+    return `<div class="pm-cal"><div class="calendar-toolbar"><div class="month-label">${esc(monthName)}</div><button type="button" class="btn secondary" data-pm="report-prev">‹ เดือนก่อน</button><button type="button" class="btn secondary" data-pm="report-next">เดือนถัดไป ›</button><button type="button" class="btn secondary wide" data-pm="download-report">ดาวน์โหลด Excel</button></div></div><section class="summary"><div class="metric"><div class="metric-label">เสร็จในเดือนนี้</div><div class="metric-value" style="color:var(--green)">${report.completed.length}</div></div><div class="metric"><div class="metric-label">เกินกำหนดในเดือนนี้</div><div class="metric-value" style="color:var(--red)">${report.overdue.length}</div></div><div class="metric"><div class="metric-label">ยังค้างเกินกำหนด</div><div class="metric-value">${report.stillOverdue.length}</div></div></section><div class="pm-bars"><div class="pm-bar-line"><span>เสร็จ</span><div class="pm-bar"><span class="done" style="width:${Math.round(report.completed.length / max * 100)}%"></span></div><strong>${report.completed.length}</strong></div><div class="pm-bar-line"><span>เกินกำหนด</span><div class="pm-bar"><span class="overdue" style="width:${Math.round(report.overdue.length / max * 100)}%"></span></div><strong>${report.overdue.length}</strong></div><p class="muted">เกินกำหนดนับงานที่ครบในเดือนนี้และยังไม่ปิด หรือปิดหลังวันครบกำหนด งานที่เสร็จช้าจะถูกนับทั้งสองช่อง</p></div><div class="table-wrap"><table class="report"><thead><tr><th>ทรัพย์สิน</th><th>เสร็จ</th><th>เกินกำหนด</th><th>ปิดล่าสุด</th></tr></thead><tbody>${rows.map(row => `<tr><td><button type="button" class="link-btn" data-pm="open-asset" data-id="${esc(row.asset.id)}">${esc(row.asset.name)}</button></td><td>${row.done}</td><td>${row.late}</td><td>${esc(row.last ? formatStamp(row.last.completed_at) : "—")}</td></tr>`).join("")}</tbody></table></div><section class="section"><h2>ประวัติล่าสุด</h2>${historyList((ui.model.orders || []).slice(0, 12))}</section>`;
   }
 
   function renderSettings() {
@@ -949,6 +967,7 @@
   async function saveOrder(id, status) {
     const order = orderById(id);
     if (!order) return;
+    if (order.status === "เสร็จสิ้น" || order.status === "ยกเลิก") return toast("งานนี้ปิดแล้ว");
     const form = readOrderForm(order);
     if (status === "เสร็จสิ้น" && form.checks.some(item => !item.done)) {
       toast("กรุณาทำเครื่องหมายให้ครบทุกรายการก่อนปิดงาน");
@@ -1063,9 +1082,10 @@
   }
 
   async function downloadReport() {
+    const month = ui.reportMonth || today().slice(0, 7);
     const rows = [];
     (ui.model.assets || []).forEach(asset => {
-      (ui.model.orders || []).filter(order => order.asset_id === asset.id).forEach(order => {
+      (ui.model.orders || []).filter(order => order.asset_id === asset.id && (String(order.due_date || "").slice(0, 7) === month || (order.completed_at && logic().bangkokMonth(order.completed_at) === month))).forEach(order => {
         rows.push({
           "ทรัพย์สิน": asset.name,
           "สถานที่": place(asset),
@@ -1080,7 +1100,7 @@
         });
       });
     });
-    if (!rows.length) return toast("ยังไม่มีประวัติให้ดาวน์โหลด");
+    if (!rows.length) return toast("ไม่มีรายการในเดือนนี้");
     await app().ensureXlsx();
     const cols = Object.keys(rows[0]);
     const sheet = XLSX.utils.json_to_sheet(rows, { header: cols });
@@ -1258,7 +1278,7 @@
         return;
       }
       const history = Array.isArray(data.history) ? data.history : [];
-      showPublicMessage(`<p class="muted">${esc(data.category || "")}${data.is_sample ? " · ข้อมูลตัวอย่าง" : ""}</p><h1>${esc(data.name)}</h1><p>${esc(place(data))}</p><form id="publicReportForm"><h2>แจ้งซ่อม</h2><div class="field"><label for="publicName">ชื่อผู้แจ้ง</label><input id="publicName" required maxlength="80" autocomplete="name"></div><div class="field"><label for="publicContact">เบอร์โทร (ไม่บังคับ)</label><input id="publicContact" maxlength="40" inputmode="tel" autocomplete="tel"></div><div class="field"><label for="publicDetail">อาการ</label><textarea id="publicDetail" required minlength="3" maxlength="2000" placeholder="เช่น มีน้ำหยด และเปิดไม่เย็น"></textarea></div><button class="btn" id="publicSubmit" type="submit" style="width:100%">ส่งเรื่องให้ช่าง</button></form><section class="section"><h2>ประวัติล่าสุด</h2>${history.length ? history.map(item => `<div class="history-item"><strong>${esc(item.title)}</strong><div class="muted">${item.kind === "repair" ? "แจ้งซ่อม" : "บำรุงรักษา"} · ${esc(item.status)} · ${esc(formatDate(item.completed_at || item.due_date || item.created_at))}</div></div>`).join("") : '<p class="muted">ยังไม่มีประวัติ</p>'}</section>`);
+      showPublicMessage(`<p class="muted">${esc(data.category || "")}${data.is_sample ? " · ข้อมูลตัวอย่าง" : ""}</p><h1>${esc(data.name)}</h1><p>${esc(place(data))}</p><form id="publicReportForm"><h2>แจ้งซ่อม</h2><div class="field"><label for="publicName">ชื่อผู้แจ้ง</label><input id="publicName" required maxlength="80" autocomplete="name"></div><div class="field"><label for="publicContact">เบอร์โทร (ไม่บังคับ)</label><input id="publicContact" maxlength="40" inputmode="tel" autocomplete="tel"></div><div class="field"><label for="publicDetail">อาการ</label><textarea id="publicDetail" required minlength="3" maxlength="2000" placeholder="เช่น มีน้ำหยด และเปิดไม่เย็น"></textarea></div><button class="btn" id="publicSubmit" type="submit" style="width:100%">ส่งเรื่องให้ช่าง</button></form><section class="section"><h2>ประวัติล่าสุด</h2>${history.length ? history.map(item => `<div class="history-item"><strong>${esc(item.title)}</strong><div class="muted">${item.kind === "repair" ? "แจ้งซ่อม" : "บำรุงรักษา"} · ${esc(item.status)} · ${esc(item.completed_at ? formatStamp(item.completed_at) : (item.due_date ? formatDate(item.due_date) : formatStamp(item.created_at)))}</div></div>`).join("") : '<p class="muted">ยังไม่มีประวัติ</p>'}</section>`);
     } catch (err) {
       if (missingSchema(err)) showPublicMessage(`<h1>ยังเปิดแจ้งซ่อมไม่ได้</h1><p>ผู้ดูแลต้องรันไฟล์ migration <code>20261217150000_preventive_maintenance.sql</code> ใน Supabase ก่อน</p>`);
       else showPublicMessage(`<h1>โหลดไม่สำเร็จ</h1><p>${esc(human(err) || "ลองใหม่อีกครั้ง")}</p>`);
