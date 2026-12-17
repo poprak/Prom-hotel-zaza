@@ -258,7 +258,7 @@ declare
 begin
   if tg_op = 'UPDATE'
      and new.status = 'เสร็จสิ้น'
-     and old.status is distinct from 'เสร็จสิ้น'
+     and old.status in ('รอดำเนินการ', 'กำลังดำเนินการ')
      and new.kind = 'pm'
      and new.plan_id is not null then
     select frequency, interval_days into freq, n
@@ -274,7 +274,7 @@ begin
     perform public.pm_enqueue('completed', new.id, new.title);
   elsif tg_op = 'UPDATE'
      and new.status = 'ยกเลิก'
-     and old.status is distinct from 'ยกเลิก'
+     and old.status in ('รอดำเนินการ', 'กำลังดำเนินการ')
      and new.kind = 'pm'
      and new.plan_id is not null then
     select frequency, interval_days, next_due_date into freq, n, nxt
@@ -368,7 +368,10 @@ declare
   open_repairs integer;
   new_id uuid;
 begin
-  select * into asset from public.pm_assets where public_token = token;
+  -- Lock this asset so concurrent QR reports queue up. The cap below then
+  -- sees rows the previous caller already inserted, instead of all of them
+  -- passing the count and each enqueueing a repair notice.
+  select * into asset from public.pm_assets where public_token = token for update;
   if not found then
     raise exception 'ไม่พบอุปกรณ์จาก QR นี้' using errcode = 'P0001';
   end if;
@@ -453,6 +456,7 @@ revoke all on function public.pm_public_lookup(uuid) from public, anon, authenti
 revoke all on function public.pm_public_report(uuid, text, text, text) from public, anon, authenticated;
 revoke all on function public.pm_notification_ping() from public, anon, authenticated;
 
+grant execute on function public.pm_today() to authenticated;
 grant execute on function public.pm_public_lookup(uuid) to anon, authenticated;
 grant execute on function public.pm_public_report(uuid, text, text, text) to anon, authenticated;
 grant execute on function public.pm_notification_ping() to authenticated;
@@ -525,8 +529,15 @@ create policy pm_orders_insert_staff
     public.is_active_staff()
     and kind = 'pm'
     and status = 'รอดำเนินการ'
-    and plan_id is not null
-    and due_date is not null
+    and exists (
+      select 1
+      from public.pm_plans as plan
+      where plan.id = pm_work_orders.plan_id
+        and plan.asset_id = pm_work_orders.asset_id
+        and plan.active
+        and plan.next_due_date = pm_work_orders.due_date
+        and plan.next_due_date <= public.pm_today()
+    )
   );
 
 create policy pm_orders_update_staff
@@ -535,7 +546,7 @@ create policy pm_orders_update_staff
   to authenticated
   using (
     public.is_active_staff()
-    and status <> 'เสร็จสิ้น'
+    and status in ('รอดำเนินการ', 'กำลังดำเนินการ')
   )
   with check (
     public.is_active_staff()
