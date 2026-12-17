@@ -51,9 +51,7 @@
     return String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   }
   function today() {
-    if (app().todayISO) return app().todayISO();
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    return logic().bangkokDate(new Date().toISOString());
   }
   function formatDate(value) {
     if (!value) return "—";
@@ -286,7 +284,9 @@
           const plan = db.plans.find(item => item.id === input.plan_id);
           const due = String(input.due_date || "").slice(0, 10);
           if (!plan || !plan.active || plan.asset_id !== input.asset_id || String(plan.next_due_date).slice(0, 10) !== due || due > today()) {
-            throw new Error("สร้างใบงานได้เฉพาะแผนที่ถึงกำหนด");
+            const rejected = new Error("สร้างใบงานได้เฉพาะแผนที่ถึงกำหนด");
+            rejected.code = "42501";
+            throw rejected;
           }
           if (db.orders.some(order => order.plan_id === input.plan_id && order.kind === "pm" && OPEN.has(order.status))) {
             const err = new Error("duplicate");
@@ -684,7 +684,10 @@
         created = true;
         openIds.add(plan.id);
       } catch (err) {
-        if (err.code !== "23505") throw err;
+        const code = String(err?.code || "");
+        const message = String(err?.message || "");
+        const skipped = code === "23505" || code === "42501" || /row-level security|สร้างใบงานได้เฉพาะแผนที่ถึงกำหนด/i.test(message);
+        if (!skipped) throw err;
       }
     }
     return created;
