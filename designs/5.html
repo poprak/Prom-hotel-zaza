@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>แบบที่ 5 · สดใส</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff7e8;color:#1b1b1b;font:15px/1.5 Prompt,sans-serif}
+    .wrap{max-width:920px;margin:0 auto;padding:14px}
+    header{background:#ff5d3a;color:#fff;border-radius:22px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+    header b{font-size:22px}
+    nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+    nav button{border:3px solid #1b1b1b;background:#fff;border-radius:14px;padding:8px 4px;font:inherit;font-weight:600;font-size:13px}
+    nav button.on{background:#ffd23f}
+    .screen{display:none}.screen.on{display:block}
+    h2{font-size:28px;margin:6px 0}
+    .sub{margin:0 0 10px}
+    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .metric{border:3px solid #1b1b1b;border-radius:16px;padding:10px 12px;font-weight:700}
+    .metric b{font-size:28px;display:block}
+    .g{background:#b6f25c}.r{background:#ff8fab}.o{background:#ffd23f}.p{background:#9bf6ff}
+    .floor{margin:14px 0 8px;font-weight:700;font-size:16px}
+    .rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .room{border:3px solid #1b1b1b;border-radius:18px;padding:12px;text-align:left;font:inherit;font-weight:600;background:#fff}
+    .num{font-size:26px;font-weight:700}
+    .st{font-size:13px}.job{font-weight:400;font-size:12px;margin-top:4px}
+    .card{background:#fff;border:3px solid #1b1b1b;border-radius:20px;padding:16px}
+    label{display:block;font-weight:600;margin:10px 0 4px}
+    input{width:100%;border:3px solid #1b1b1b;border-radius:12px;padding:10px;font:inherit}
+    .btn{width:100%;margin-top:14px;border:3px solid #1b1b1b;background:#2ec4b6;border-radius:14px;padding:12px;font:inherit;font-weight:700;font-size:18px}
+    .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+    .day{background:#fff;border:2px solid #1b1b1b;border-radius:10px;min-height:52px;padding:4px;font-size:11px;font-weight:600}
+    .hd{background:#ffd23f;text-align:center;min-height:0}
+    .ev{background:#ff5d3a;color:#fff;border-radius:6px;padding:1px 3px;margin-top:2px;font-weight:600}
+    .row{display:flex;justify-content:space-between;gap:8px;background:#fff;border:3px solid #1b1b1b;border-radius:16px;padding:12px;margin-bottom:8px}
+    @media(min-width:800px){.rooms,.metrics{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header><b>งานโรงแรม!</b><span>สมหญิง</span></header>
+    <nav>
+      <button data-s="login">เข้าสู่ระบบ</button>
+      <button class="on" data-s="rooms">ผังห้อง</button>
+      <button data-s="cal">ปฏิทิน</button>
+      <button data-s="report">รายงาน</button>
+    </nav>
+    <section id="login" class="screen">
+      <h2>เข้ามาเลย</h2><p class="sub">อีเมลกับรหัสผ่านของพนักงาน</p>
+      <div class="card">
+        <label>อีเมล</label><input value="somying@zaza.hotel">
+        <label>รหัสผ่าน</label><input type="password" value="••••••••">
+        <button class="btn">เข้าสู่ระบบ</button>
+      </div>
+    </section>
+    <section id="rooms" class="screen on">
+      <h2>ห้องวันนี้</h2><p class="sub">17 ธ.ค. 2569</p>
+      <div class="metrics">
+        <div class="metric g"><b>8</b>พร้อมใช้</div>
+        <div class="metric r"><b>2</b>ใช้ไม่ได้</div>
+        <div class="metric o"><b>3</b>กำลังซ่อม</div>
+        <div class="metric p"><b>1</b>รอทำความสะอาด</div>
+      </div>
+      <div class="floor">อาคาร A · ชั้น 1</div>
+      <div class="rooms">
+        <button class="room" style="background:#b6f25c"><div class="num">101</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
+        <button class="room" style="background:#9bf6ff"><div class="num">102</div><div class="st">รอทำความสะอาด</div><div class="job">เช็คเอาต์เช้านี้</div></button>
+        <button class="room" style="background:#ffd23f"><div class="num">103</div><div class="st">กำลังซ่อม</div><div class="job">แอร์ไม่เย็น</div></button>
+        <button class="room" style="background:#b6f25c"><div class="num">104</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
+      </div>
+      <div class="floor">อาคาร A · ชั้น 2</div>
+      <div class="rooms">
+        <button class="room" style="background:#ff8fab"><div class="num">201</div><div class="st">ไม่พร้อมใช้งาน</div><div class="job">ไฟห้องน้ำเสีย · 2 งาน</div></button>
+        <button class="room" style="background:#b6f25c"><div class="num">202</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
+      </div>
+      <div class="floor">อาคาร B · ชั้น 1</div>
+      <div class="rooms">
+        <button class="room" style="background:#b6f25c"><div class="num">B01</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
+        <button class="room" style="background:#ffd23f"><div class="num">AC-01</div><div class="st">กำลังซ่อม</div><div class="job">ล้างแอร์ส่วนกลาง</div></button>
+      </div>
+    </section>
+    <section id="cal" class="screen">
+      <h2>ธันวาคม</h2><p class="sub">2569 · งานบนปฏิทิน</p>
+      <div class="cal">
+        <div class="day hd">อา</div><div class="day hd">จ</div><div class="day hd">อ</div><div class="day hd">พ</div><div class="day hd">พฤ</div><div class="day hd">ศ</div><div class="day hd">ส</div>
+        <div class="day"></div><div class="day">1</div><div class="day">2</div><div class="day">3</div><div class="day">4</div><div class="day">5</div><div class="day">6</div>
+        <div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div><div class="day">11</div><div class="day">12</div><div class="day">13</div>
+        <div class="day">14</div><div class="day">15</div><div class="day">16</div><div class="day">17</div><div class="day">18<div class="ev">102 สะอาด</div></div><div class="day">19</div><div class="day">20<div class="ev">201 ซ่อม</div></div>
+        <div class="day">21</div><div class="day">22<div class="ev">แอร์ B</div></div><div class="day">23</div><div class="day">24</div><div class="day">25</div><div class="day">26</div><div class="day">27</div>
+        <div class="day">28</div><div class="day">29</div><div class="day">30</div><div class="day">31</div><div class="day"></div><div class="day"></div><div class="day"></div>
+      </div>
+    </section>
+    <section id="report" class="screen">
+      <h2>ใบงาน</h2><p class="sub">สามรายการที่ต้องดู</p>
+      <div class="row"><div><b>102</b><br>ทำความสะอาดหลังเช็คเอาต์</div><div>18 ธ.ค.<br>รอดำเนินการ</div></div>
+      <div class="row"><div><b>201</b><br>ไฟห้องน้ำเสีย</div><div>20 ธ.ค.<br>กำลังทำ</div></div>
+      <div class="row"><div><b>AC-01</b><br>ล้างแอร์ส่วนกลาง</div><div>22 ธ.ค.<br>นัดแล้ว</div></div>
+    </section>
+  </div>
+  <script>
+    document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+      document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
+      document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on"); document.getElementById(b.dataset.s).classList.add("on");
+    });
+  </script>
+</body>
+</html>
