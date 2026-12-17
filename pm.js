@@ -90,6 +90,7 @@
   function fail(error) {
     const err = new Error(error?.message || "เกิดข้อผิดพลาด");
     err.code = error?.code || "";
+    err.details = error?.details || "";
     throw err;
   }
   function mustImage(file) {
@@ -685,9 +686,9 @@
         openIds.add(plan.id);
       } catch (err) {
         const code = String(err?.code || "");
-        const message = String(err?.message || "");
-        const skipped = code === "23505" || code === "42501" || /row-level security|สร้างใบงานได้เฉพาะแผนที่ถึงกำหนด/i.test(message);
-        if (!skipped) throw err;
+        const message = `${err?.message || ""} ${err?.details || ""}`;
+        const policyRejected = /row-level security|สร้างใบงานได้เฉพาะแผนที่ถึงกำหนด/i.test(message);
+        if (code !== "23505" && !policyRejected) throw err;
       }
     }
     return created;
