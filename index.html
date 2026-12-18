@@ -5,73 +5,133 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>if(/^#asset\/[0-9a-fA-F-]{36}$/.test(location.hash||""))document.documentElement.classList.add("pm-public");</script>
   <title>ระบบจัดการอุปกรณ์และงานโรงแรม</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23183b56'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230F766E'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    :root{--navy:#183b56;--blue:#247ba0;--bg:#f4f7fa;--text:#243746;--muted:#718096;--border:#e2e8f0;--green:#21865b;--orange:#b96b0b;--red:#b84141;--purple:#6554a4}
+    :root{--accent:#0F766E;--navy:#0F766E;--blue:#0F766E;--bg:#f0fdf4;--text:#1e293b;--ink:#1e293b;--muted:#64748b;--border:#d1fae5;--line:#d7efe6;--green:#15803d;--orange:#c2410c;--red:#be123c;--purple:#0f766e;--summary:#334155;--summary-end:#3f4b5b;--head:#0F766E;--mint:#ecfdf5}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,"Thonburi",system-ui,sans-serif;font-size:15px;line-height:1.65}
-    button,input,select,textarea{font:inherit} button{cursor:pointer} button:disabled{opacity:.55;cursor:not-allowed}
-    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    html,body{height:100%}
+    body{margin:0;background:#e7f6f1;color:var(--text);font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,"Thonburi",system-ui,sans-serif;font-size:14px;line-height:1.55}
+    button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer} button:disabled{opacity:.55;cursor:not-allowed}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     input,select,textarea{font-size:16px}
-    .topbar{padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:#fff;background:var(--navy)}
-    .brand{font-size:18px;font-weight:700;overflow-wrap:anywhere}
-    .topbar-user{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;min-width:0}
-    #currentUser{font-size:13px;overflow-wrap:anywhere;text-align:right}
-    main{max-width:1440px;margin:auto;padding:24px}
-    .page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .ico{width:16px;height:16px;display:block;fill:currentColor;flex:none}
+    .app-shell{height:100vh;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+    .top{height:56px;background:#fff;display:flex;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid var(--line);overflow:auto}
+    .topbar{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+    .brand{font-size:18px;font-weight:700;color:var(--accent);white-space:nowrap;margin-right:6px}
+    .navbtn,.side button.nav-view{border:0;background:transparent;border-radius:10px;padding:7px 10px;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+    .navbtn.on{background:#d1fae5;color:#065f46;font-weight:700}
+    .topbar-user{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+    #currentUser{font-size:13px;color:#334155;white-space:nowrap}
+    .sub{min-height:46px;background:var(--mint);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
+    .prop{font-weight:700}
+    .admin-pill{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:700}
+    .work{flex:1;display:flex;min-height:0}
+    .side{width:210px;background:#f8fafc;border-right:1px solid var(--line);padding:10px 8px;flex:none}
+    .side button.nav-view{width:100%;text-align:left;margin-bottom:2px;color:#334155}
+    .side button.nav-view.on{background:#fff;color:#065f46;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+    .workspace{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+    .page-head,.calendar-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;background:#fff;border-bottom:1px solid var(--line)}
+    .page-head{justify-content:space-between}
     .page-actions{display:flex;gap:8px;flex-wrap:wrap}
-    h1{margin:0;font-size:25px} h2,h3{margin-top:0;overflow-wrap:anywhere} .muted{color:var(--muted)}
-    .btn{border:0;border-radius:8px;padding:9px 13px;color:#fff;background:var(--blue);font-weight:650}
-    .btn.secondary{color:var(--text);background:#fff;border:1px solid var(--border)} .btn.green{background:var(--green)}
-    .link-btn{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline}
-    .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-    .tab{padding:9px 14px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text)}
-    .tab.active{color:#fff;background:var(--navy);border-color:var(--navy)}
-    .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
-    .metric{background:#fff;border:1px solid var(--border);border-radius:11px;padding:13px 16px}
-    .metric-label{color:var(--muted);font-size:13px}.metric-value{font-weight:750;font-size:24px}
-    .filters,.calendar-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px;margin-bottom:16px;background:#fff;border:1px solid var(--border);border-radius:11px}
-    input,select,textarea{border:1px solid #d5dee7;border-radius:8px;padding:9px 10px;background:#fff;color:var(--text)}
-    .search{flex:1 1 210px}.filters select{min-width:140px}.view{display:none}.view.active{display:block}
-    .floor{margin:18px 0 24px}.floor-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
-    .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:11px}
-    .room-card{position:relative;min-height:115px;text-align:left;padding:13px 36px 13px 13px;border:1px solid var(--border);border-left:5px solid var(--green);border-radius:10px;background:#fff;color:var(--text)}
-    .room-card[data-status="ไม่พร้อมใช้งาน"]{border-left-color:var(--red)}.room-card[data-status="กำลังซ่อม"]{border-left-color:var(--orange)}.room-card[data-status="รอทำความสะอาด"]{border-left-color:var(--purple)}
-    .room-number{font-size:19px;font-weight:750;overflow-wrap:anywhere}.room-status{margin-top:6px;font-weight:650;font-size:13px}.room-task{margin-top:5px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+    h1{margin:0;font-size:18px} h2,h3{margin-top:0;overflow-wrap:anywhere} .muted{color:var(--muted)}
+    .btn{border:0;border-radius:8px;padding:8px 12px;color:#fff;background:var(--accent);font-weight:700}
+    .btn.secondary{color:var(--text);background:#fff;border:1px solid #d5deea} .btn.green{background:var(--green)}
+    .link-btn{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline}
+    .burger{display:none;border:1px solid #d5deea;background:#fff;border-radius:8px;padding:6px 8px}
+    .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px}
+    .summary[hidden]{display:none}
+    .metric{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.05)}
+    .metric-label{background:var(--accent);color:#fff;padding:8px 12px;font-size:13px;font-weight:700}.metric-value{font-weight:750;font-size:24px;padding:10px 12px}
+    .filters{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px;background:#fff;border-bottom:1px solid var(--line)}
+    input,select,textarea{border:1px solid #d5deea;border-radius:8px;padding:9px 10px;background:#fff;color:var(--text)}
+    .search{flex:1 1 210px}.filters select{min-width:140px}
+    .view{display:none}.view.active{display:flex;flex-direction:column;min-height:0;flex:1;overflow:auto}
+    #calendarView.active{overflow:hidden}
+    .panel{padding:16px;overflow:auto;flex:1;min-height:0}
+    #reportView.active,#pmView.active{overflow:auto}
+    .floor{margin:0 0 18px}.floor-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px;background:var(--accent);color:#fff;border-radius:10px;padding:8px 12px}
+    .floor-title .muted{color:#d1fae5}
+    .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:11px}
+    .room-card{position:relative;min-height:108px;text-align:left;padding:12px;border:0;border-radius:12px;background:#fff;color:var(--text);box-shadow:0 6px 16px rgba(15,23,42,.05)}
+    .room-number{font-size:18px;font-weight:750;overflow-wrap:anywhere}.room-task{margin-top:6px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
     .count{position:absolute;top:10px;right:10px;padding:1px 7px;border-radius:20px;color:#fff;background:var(--red);font-size:12px}
-    .calendar-scroll{overflow:auto}
-    .calendar-toolbar{justify-content:space-between}.month-label{min-width:170px;text-align:center;font-weight:750;font-size:18px}
-    .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#fff}
-    .weekday{padding:10px 5px;text-align:center;color:var(--muted);font-weight:700;background:#f8fafc;border-bottom:1px solid var(--border)}
-    .day{min-height:125px;padding:7px;border-right:1px solid var(--border);border-bottom:1px solid var(--border)}.day.blank{background:#fafbfd}
-    .day-number{font-weight:700;margin-bottom:4px}.event{padding:4px 6px;margin:4px 0;border-radius:5px;color:#17425a;background:#e8f3f8;font-size:11px;overflow-wrap:anywhere}
-    .event.repair{color:#8d3b2b;background:#fff0eb}.event.clean{color:#5a478f;background:#f0edfb}.event.urgent{color:#8a5200;background:#fff4d8}
-    .no-events{color:#a0aab5;font-size:11px}.empty{padding:22px;text-align:center;color:var(--muted)}
-    .overlay,.modal-wrap{display:none;position:fixed;inset:0;z-index:5;background:#10253670}.overlay.show{display:block}
-    .drawer{position:fixed;z-index:6;top:0;right:0;width:min(440px,100%);height:100vh;padding:21px;overflow:auto;background:#fff;transform:translateX(105%);transition:.2s}.drawer.show{transform:translateX(0)}
-    .drawer-head,.modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.icon-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:8px;background:#fff;font-size:19px;flex:0 0 auto}
-    .section{margin-top:20px}.job{border:1px solid var(--border);border-radius:9px;padding:11px;margin:9px 0}.job-meta{margin-top:4px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-    .tag{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:20px;background:#eaf2f7;font-size:12px}.status-editor{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.status-editor select{flex:1;min-width:140px}
-    .modal-wrap{z-index:8;align-items:center;justify-content:center;padding:15px}.modal-wrap.show{display:flex}.modal{width:min(540px,100%);max-height:92vh;overflow:auto;padding:21px;border-radius:13px;background:#fff}
-    .field{margin-top:13px}.field label{display:block;margin-bottom:5px;font-size:13px;font-weight:650}.field input,.field select,.field textarea{width:100%}.field textarea{min-height:75px}
-    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
-    .toast{display:none;position:fixed;z-index:10;bottom:18px;left:50%;transform:translateX(-50%);max-width:min(92vw,440px);padding:10px 15px;color:#fff;background:#20394b;border-radius:8px;text-align:center;overflow-wrap:anywhere}.toast.show{display:block}
-    .photo-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.photo-item{max-width:190px;padding:8px;border:1px solid var(--border);border-radius:9px}
-    .auth-card{max-width:430px;margin:7vh auto;padding:22px;background:#fff;border:1px solid var(--border);border-radius:14px}.auth-card input{width:100%}.auth-msg{min-height:1.4em;margin:12px 0 0}.auth-msg.err{color:var(--red)}.auth-msg.ok{color:var(--green)}
+    .badge{border:0;border-radius:6px;color:#fff;font-size:11px;font-weight:700;padding:3px 7px;display:inline-block}
+    .badge.ready{background:#22a06b}.badge.clean{background:#f5a524}.badge.fix{background:#e11d48}.badge.ooo{background:#64748b}
+    .calendar-toolbar{gap:8px}
+    .calendar-scroll{overflow:auto;flex:1;padding:12px}
+    .month-label{font-weight:700;min-width:11em}
+    .sheet{display:grid;grid-template-columns:228px repeat(14,minmax(78px,1fr));min-width:1320px}
+    .headcell,.sumcell{border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid #e8eef5}
+    .headcell{background:var(--head);color:#fff;padding:8px 6px;text-align:center;font-weight:700;position:sticky;top:0;z-index:3}
+    .headcell.roomh{text-align:left;padding-left:12px;border-radius:10px 0 0 0;position:sticky;left:0;z-index:5}
+    .headcell.we{background:color-mix(in srgb,var(--head) 78%,#0f172a)}
+    .sumcell{background:var(--summary);color:#fff;padding:6px;text-align:center;font-size:12px}
+    .sumcell.lab{text-align:left;padding-left:12px;position:sticky;left:0;z-index:4;font-weight:700}
+    .sumcell.we{background:var(--summary-end)}
+    button.group{width:100%;border:0;text-align:left;font:inherit}
+    .group{grid-column:1 / -1;background:var(--accent);color:#fff;padding:8px 12px;font-weight:700;cursor:pointer;position:sticky;left:0}
+    .roomcell{background:#fff;position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #e8eef5;border-right:1px solid #e8eef5}
+    .track{grid-column:span 14;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));min-width:0}
+    .cell{background:#fff;min-height:46px;cursor:pointer;border-right:1px solid #e8eef5;border-bottom:1px solid #e8eef5}
+    .cell.we{background:#f8fafc}
+    .block{z-index:1;display:flex;align-items:stretch;padding:7px 4px;min-width:0;cursor:pointer;background:transparent;border:0;color:inherit;text-align:left}
+    .block i{flex:1;border-radius:6px;color:#fff;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 6px;overflow:hidden;white-space:nowrap}
+    .block.fix i{background:#f08a38}.block.clean i{background:#ec4899}.block.move i{background:#6366f1}.block.other i{background:#0ea5e9}.block.pm i{background:#14b8a6}
+    .legend{margin-left:auto;display:flex;gap:10px;font-size:12px;color:#475569;flex-wrap:wrap}
+    .sw{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px}
+    .jobrow{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(15,23,42,.05);display:flex;justify-content:space-between;gap:12px;width:100%;border:0;text-align:left}
+    .pm-cal .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));overflow:hidden;border:1px solid var(--border);border-radius:10px;background:#fff;min-width:720px}
+    .pm-cal .weekday{padding:10px 5px;text-align:center;color:var(--muted);font-weight:700;background:#f8fafc;border-bottom:1px solid var(--border)}
+    .pm-cal .day{min-height:110px;padding:7px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);background:#fff}
+    .pm-cal .day.blank{background:#fafbfd}
+    .pm-cal .day-number{font-weight:700;margin-bottom:4px}
+    .pm-cal .event{padding:4px 6px;margin:4px 0;border-radius:5px;color:#134e4a;background:#ecfdf5;font-size:11px;overflow-wrap:anywhere}
+    .pm-cal .event.repair{color:#9a3412;background:#ffedd5}.pm-cal .event.clean{color:#0f766e;background:#ccfbf1}.pm-cal .event.urgent{color:#9a3412;background:#fff7ed}
+    .pm-cal .no-events{color:#94a3b8;font-size:11px}
+    .empty{padding:22px;text-align:center;color:var(--muted)}
+    .overlay,.modal-wrap{display:none;position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.35)}.overlay.show{display:block}
+    .drawer{position:fixed;z-index:21;top:0;right:0;width:min(440px,100%);height:100vh;padding:0 0 21px;overflow:auto;background:#fff;transform:translateX(105%);transition:.2s;box-shadow:-8px 0 30px rgba(0,0,0,.12)}.drawer.show{transform:none}
+    .drawer-head,.modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--accent);color:#fff;padding:14px 16px}
+    .drawer-head h2,.modal-head h2,.drawer-head .muted,.modal-head .muted{color:#fff;margin:0}
+    .icon-btn{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:20px;flex:0 0 auto}
+    .drawer-body,.modal-body{padding:16px 21px 0}
+    .section{margin-top:16px}.job{border:1px solid var(--line);border-radius:12px;padding:11px;margin:9px 0;background:#fff}.job-meta{margin-top:4px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+    .tag{display:inline-block;margin-top:7px;padding:3px 8px;border-radius:20px;background:#ecfdf5;color:#065f46;font-size:12px}.status-editor{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}.status-editor select{flex:1;min-width:140px}
+    .modal-wrap{z-index:22;align-items:center;justify-content:center;padding:15px}.modal-wrap.show{display:flex}.modal{width:min(540px,100%);max-height:92vh;overflow:auto;border-radius:13px;background:#fff;box-shadow:0 16px 40px rgba(15,23,42,.16)}
+    .field{margin-top:13px;padding:0 21px}.modal .field:first-of-type{margin-top:16px}.field label{display:block;margin-bottom:5px;font-size:13px;font-weight:650}.field input,.field select,.field textarea{width:100%}.field textarea{min-height:75px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 21px}.form-row .field{padding:0}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;padding:0 21px 21px;flex-wrap:wrap}
+    .modal .muted{margin-left:21px;margin-right:21px}
+    .toast{display:none;position:fixed;z-index:30;bottom:18px;left:50%;transform:translateX(-50%);max-width:min(92vw,440px);padding:10px 15px;color:#fff;background:#134e4a;border-radius:8px;text-align:center;overflow-wrap:anywhere}.toast.show{display:block}
+    .photo-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.photo-item{max-width:190px;padding:8px;border:1px solid var(--line);border-radius:9px}
+    .auth-card{max-width:430px;margin:8vh auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(15,118,110,.12)}
+    .auth-card h1{font-size:22px;margin:0;padding:16px 22px;background:var(--accent);color:#fff}
+    .auth-card .muted,.auth-card form,.auth-card .auth-msg{padding-left:22px;padding-right:22px}
+    .auth-card .muted{margin:14px 0 0}
+    .auth-card input{width:100%}.auth-msg{min-height:1.4em;margin:12px 0 0;padding-bottom:16px}.auth-msg.err{color:var(--red)}.auth-msg.ok{color:var(--green)}
     #publicAsset{display:none} html.pm-public #loginPanel,html.pm-public #resetPanel,html.pm-public #appRoot,html.pm-public #overlay,html.pm-public #drawer,html.pm-public #modalWrap,html.pm-public #roomModalWrap{display:none !important} html.pm-public #publicAsset{display:block}
-    .banner{margin:0 0 14px;padding:10px 12px;border-radius:8px;overflow-wrap:anywhere}.banner.info{background:#e8f3f8;color:#17425a}.banner.err{background:#fdecec;color:var(--red)}
-    .report-filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:14px;margin-bottom:12px;background:#fff;border:1px solid var(--border);border-radius:11px}
+    .banner{margin:12px;padding:10px 12px;border-radius:8px;overflow-wrap:anywhere}.banner.info{background:#ecfdf5;color:#065f46}.banner.err{background:#fdecec;color:var(--red)}
+    .report-filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;padding:14px;margin:12px;background:#fff;border-radius:12px;box-shadow:0 8px 20px rgba(15,23,42,.05)}
     .report-filters label{display:block;font-size:12px;font-weight:650;margin-bottom:4px;color:var(--muted)}.report-filters input,.report-filters select{width:100%}
-    .report-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}.table-wrap{overflow:auto;max-height:60vh;background:#fff;border:1px solid var(--border);border-radius:10px}
-    table.report{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}table.report th,table.report td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}table.report th{position:sticky;top:0;background:#f8fafc;color:var(--muted)}
-    @media(max-width:700px){
-      main{padding:15px}.topbar{padding:12px 15px}.summary{grid-template-columns:repeat(2,1fr)}
-      .page-head{align-items:flex-start;flex-direction:column}.brand{font-size:16px}
-      .day{min-height:95px;padding:4px}.event{font-size:10px}.form-row{grid-template-columns:1fr}
-      .calendar{min-width:720px}.auth-card{margin:16px auto;width:calc(100% - 24px)}
+    .report-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 12px 10px;flex-wrap:wrap}.table-wrap{overflow:auto;max-height:60vh;background:#fff;border-radius:12px;margin:0 12px 12px}
+    table.report{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}table.report th,table.report td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}table.report th{position:sticky;top:0;background:var(--accent);color:#fff}
+    .checkline{display:flex;align-items:center;gap:6px;margin:0}
+    .checkline input{width:auto}
+    @media(max-width:900px){
+      .burger{display:inline-flex}
+      .side{position:fixed;z-index:15;top:102px;bottom:0;transform:translateX(-110%);transition:.2s;box-shadow:8px 0 24px rgba(0,0,0,.08)}
+      .side.open{transform:none}
+      .legend{display:none}
+      .summary{grid-template-columns:repeat(2,1fr)}
+      .page-head{align-items:flex-start}
+      .form-row{grid-template-columns:1fr}
+      .pm-cal .day{min-height:78px}
+      .auth-card{margin:16px auto;width:calc(100% - 24px)}
+      .topbar-user #currentUser{display:none}
     }
   </style>
   <link rel="stylesheet" href="pm.css">
@@ -82,7 +142,7 @@
     <main class="public-main" id="publicAssetBody"><div class="public-card"><p class="muted">กำลังโหลดอุปกรณ์...</p></div></main>
   </section>
   <section id="loginPanel" class="auth-card">
-    <h1 style="font-size:23px;margin-bottom:8px">เข้าสู่ระบบจัดการโรงแรม</h1>
+    <h1>เข้าสู่ระบบจัดการโรงแรม</h1>
     <p class="muted">ใช้บัญชีที่สร้างไว้ใน Supabase Authentication</p>
     <form id="loginForm">
       <div class="field"><label for="loginEmail">อีเมล</label><input id="loginEmail" type="email" autocomplete="username" required></div>
@@ -100,7 +160,7 @@
   </section>
 
   <section id="resetPanel" class="auth-card" style="display:none">
-    <h1 style="font-size:23px">ตั้งรหัสผ่านใหม่</h1><p class="muted">รหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร</p>
+    <h1>ตั้งรหัสผ่านใหม่</h1><p class="muted">รหัสผ่านใหม่อย่างน้อย 6 ตัวอักษร</p>
     <form id="resetForm">
       <input id="resetUsername" type="text" name="username" autocomplete="username" hidden>
       <div class="field"><label for="newPassword">รหัสผ่านใหม่</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required></div>
@@ -110,23 +170,52 @@
   </section>
 
   <div id="appRoot" style="display:none">
-    <header class="topbar">
-      <div class="brand">ระบบจัดการอุปกรณ์และงานโรงแรม</div>
-      <div class="topbar-user"><span id="currentUser"></span><button class="btn secondary" id="signOutBtn" type="button" style="display:none">ออกจากระบบ</button></div>
+    <div class="app-shell">
+    <header class="top">
+      <button class="burger" id="burger" type="button" aria-label="เมนู"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg></button>
+      <div class="brand">ซาซ่า</div>
+      <button class="navbtn nav-view on" type="button" data-view="calendar" aria-label="ปฏิทิน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10zM8 14h3v3H8v-3z"/></svg><span>ปฏิทิน</span></button>
+      <button class="navbtn nav-view" type="button" data-view="rooms" aria-label="ผังห้อง"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span>ผังห้อง</span></button>
+      <button class="navbtn nav-view" type="button" data-view="jobs" aria-label="ใบงาน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2z"/></svg><span>ใบงาน</span></button>
+      <button class="navbtn nav-view" type="button" data-view="report" aria-label="รายงาน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2zM6 16h3V9H6v7zm5 0h3V4h-3v12zm5 0h3V8h-3v8z"/></svg><span>รายงาน</span></button>
+      <button class="navbtn nav-view" type="button" data-view="pm" aria-label="บำรุงรักษา"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span>บำรุงรักษา</span></button>
     </header>
-    <main>
+    <div class="sub">
+      <div class="prop">โรงแรมซาซ่า · อาคารและงานซ่อมบำรุง</div>
+      <div class="topbar-user"><span id="currentUser"></span><button class="admin-pill" id="signOutBtn" type="button" style="display:none">ออกจากระบบ</button></div>
+    </div>
+    <div class="work">
+      <aside class="side" id="side">
+        <button class="nav-view on" type="button" data-view="calendar">ปฏิทินตารางห้อง</button>
+        <button class="nav-view" type="button" data-view="rooms">ผังห้อง</button>
+        <button class="nav-view" type="button" data-view="jobs">รายการใบงาน</button>
+        <button class="nav-view" type="button" data-view="report">รายงานสรุป</button>
+        <button class="nav-view" type="button" data-view="pm">บำรุงรักษา</button>
+      </aside>
+      <div class="workspace">
       <div id="loadError" class="banner" hidden></div>
       <div class="page-head">
-        <div><h1 id="pageTitle">รายการห้อง/อุปกรณ์</h1><div class="muted" id="pageSubtitle">สถานะห้องและสถานะใบงานแยกจากกัน</div></div>
-        <div class="page-actions"><button class="btn secondary" id="addRoomBtn" type="button" style="display:none">＋ เพิ่มห้อง/อุปกรณ์</button><button class="btn" id="newJobBtn" type="button">＋ แจ้งงาน</button></div>
+        <div><h1 id="pageTitle">ปฏิทินตารางห้อง</h1><div class="muted" id="pageSubtitle">งานแจ้งซ่อม ความสะอาด และบำรุงรักษาในรอบ 14 วัน</div></div>
+        <div class="page-actions"><button class="btn secondary" id="addRoomBtn" type="button" style="display:none">＋ เพิ่มห้อง</button><button class="btn" id="newJobBtn" type="button">＋ สร้างใบงาน</button></div>
       </div>
-      <nav class="tabs"><button class="tab active" type="button" data-view="rooms">รายการห้อง/อุปกรณ์</button><button class="tab" type="button" data-view="calendar">ปฏิทินงาน</button><button class="tab" type="button" data-view="report">รายงาน</button><button class="tab" type="button" data-view="pm">บำรุงรักษา</button></nav>
-      <section class="summary" id="summary"></section>
-      <section class="view active" id="roomsView">
+      <section class="summary" id="summary" hidden></section>
+      <section class="view" id="roomsView">
         <div class="filters"><input class="search" id="search" placeholder="ค้นหาเลขห้องหรือชื่องาน"><select id="building"><option value="ทั้งหมด">ทุกอาคาร</option></select><select id="floor"><option value="ทั้งหมด">ทุกชั้น</option></select><button class="btn secondary" id="renameBuildingBtn" type="button" style="display:none">✎ เปลี่ยนชื่ออาคาร</button><select id="roomFilter"><option value="ทั้งหมด">ห้องทั้งหมด</option><option value="มีงานค้าง">มีงานค้าง</option><option value="ไม่พร้อมใช้งาน">ไม่พร้อมใช้งาน</option></select></div>
-        <div id="roomMap"></div>
+        <div class="panel" id="roomMap"></div>
       </section>
-      <section class="view" id="calendarView"><div class="calendar-toolbar"><button class="btn secondary" id="prevMonth" type="button">‹ เดือนก่อน</button><div class="month-label" id="monthLabel"></div><button class="btn secondary" id="nextMonth" type="button">เดือนถัดไป ›</button><button class="btn secondary" id="thisMonth" type="button">เดือนนี้</button></div><div class="calendar-scroll"><div class="calendar" id="calendar"></div></div></section>
+      <section class="view active" id="calendarView">
+        <div class="calendar-toolbar">
+          <input id="calStart" type="date" aria-label="วันเริ่มต้นของตาราง">
+          <button class="btn secondary" id="thisMonth" type="button">วันนี้</button>
+          <button class="btn secondary" id="prevMonth" type="button">‹ 14 วันก่อน</button>
+          <button class="btn secondary" id="nextMonth" type="button">14 วันถัดไป ›</button>
+          <label class="checkline"><input id="showPm" type="checkbox" checked> แสดงงานบำรุงรักษา</label>
+          <strong class="month-label" id="monthLabel"></strong>
+          <div class="legend"><span><i class="sw" style="background:#22a06b"></i>พร้อมใช้</span><span><i class="sw" style="background:#f5a524"></i>รอทำความสะอาด</span><span><i class="sw" style="background:#e11d48"></i>กำลังซ่อม</span><span><i class="sw" style="background:#14b8a6"></i>บำรุงรักษา</span></div>
+        </div>
+        <div class="calendar-scroll"><div class="sheet" id="calendar"></div></div>
+      </section>
+      <section class="view" id="jobsView"><div class="panel" id="jobList"></div></section>
       <section class="view" id="reportView">
         <div class="report-filters">
           <div><label for="rType">ประเภทรายงาน</label><select id="rType"><option value="jobs">รายการงาน (ใบงาน)</option><option value="rooms">สรุปสถานะห้อง/อุปกรณ์</option></select></div>
@@ -140,12 +229,14 @@
         <div class="table-wrap"><table class="report" id="reportTable"></table></div>
       </section>
       <section class="view" id="pmView"></section>
-    </main>
+      </div>
+    </div>
+    </div>
   </div>
 
   <div class="overlay" id="overlay"></div>
-  <aside class="drawer" id="drawer"><div class="drawer-head"><div><div class="muted" id="drawerBuilding"></div><h2 id="drawerTitle"></h2></div><button class="icon-btn" id="closeDrawer" type="button" aria-label="ปิด">×</button></div><div id="drawerContent"></div></aside>
-  <div class="modal-wrap" id="modalWrap"><form class="modal" id="jobForm"><div class="modal-head"><h2>แจ้งงานใหม่</h2><button type="button" class="icon-btn" id="closeModal" aria-label="ปิด">×</button></div>
+  <aside class="drawer" id="drawer"><div class="drawer-head"><div><div class="muted" id="drawerBuilding"></div><h2 id="drawerTitle"></h2></div><button class="icon-btn" id="closeDrawer" type="button" aria-label="ปิด">×</button></div><div class="drawer-body" id="drawerContent"></div></aside>
+  <div class="modal-wrap" id="modalWrap"><form class="modal" id="jobForm"><div class="modal-head"><h2>สร้างใบงานใหม่</h2><button type="button" class="icon-btn" id="closeModal" aria-label="ปิด">×</button></div>
     <div class="field"><label for="jobRoom">ห้อง/อุปกรณ์</label><select id="jobRoom" required></select></div>
     <div class="form-row"><div class="field"><label for="jobType">ประเภทงาน</label><select id="jobType"><option>ซ่อม</option><option>ทำความสะอาด</option><option>ย้ายออก</option><option>อื่น ๆ / ฉุกเฉิน</option></select></div><div class="field"><label for="jobDate">วันที่ทำ/นัดหมาย</label><input id="jobDate" type="date" required></div></div>
     <div class="field"><label for="jobTitle">หัวข้องานหรืออาการ</label><input id="jobTitle" required maxlength="200"></div><div class="field"><label for="jobDetail">รายละเอียด</label><textarea id="jobDetail" maxlength="4000"></textarea></div>
@@ -171,7 +262,7 @@
     const SUPABASE_PUBLISHABLE_KEY="sb_publishable_F52y2n5dk3jbmDvTDyMnYA_s38x6j_S";
     const MAX_PHOTO_BYTES=10*1024*1024;
     let supabaseClient=null, supabaseReady=false, recoveryMode=false, rooms=[], selectedRoom=null, currentUser=null, currentProfile=null;
-    let calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1), reportRows=[], reportSelected=new Set();
+    let calendarStart=(()=>{const t=new Date();t.setHours(0,0,0,0);return t})(), showMaintenance=true, calendarCollapsed={}, reportRows=[], reportSelected=new Set();
     let dataReady=false, appStatusKind="";
     const $=id=>document.getElementById(id);
     const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -187,6 +278,13 @@
     function floorsOf(building){return [...new Set(rooms.filter(r=>!building||building===RESERVED_BUILDING||r.building===building).map(r=>r.floor).filter(f=>f!=null))].sort((a,b)=>a-b)}
     function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.remove("show"),3200)}
     function todayISO(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`}
+    function isoDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+    function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+    function parseISO(s){const [y,m,dd]=String(s||"").slice(0,10).split("-").map(Number);if(!y||!m||!dd)return new Date(NaN);return new Date(y,m-1,dd)}
+    const STATUS_CLASS={"พร้อมใช้งาน":"ready","รอทำความสะอาด":"clean","กำลังซ่อม":"fix","ไม่พร้อมใช้งาน":"ooo"};
+    function jobTone(type){const value=String(type||"");if(value.includes("ซ่อม"))return"fix";if(value.includes("ทำความสะอาด"))return"clean";if(value.includes("ย้าย"))return"move";return"other"}
+    function openJobsOn(room,key){return room.jobs.filter(j=>!["เสร็จสิ้น","ยกเลิก"].includes(j.status)&&String(j.date||"").slice(0,10)===key)}
+    function pmMarksFor(room,key){const snap=window.HotelPM?.snapshot?.();if(!snap||!showMaintenance)return[];const ids=new Set(snap.assets.filter(a=>a.building===room.building&&String(a.location_detail||"").trim()===String(room.number)).map(a=>a.id));const marks=[];snap.plans.filter(p=>p.active&&ids.has(p.asset_id)&&String(p.next_due_date||"").slice(0,10)===key).forEach(p=>marks.push({kind:"plan",id:p.id,title:p.task_name}));snap.orders.filter(o=>ids.has(o.asset_id)&&o.kind==="pm"&&!["เสร็จสิ้น","ยกเลิก"].includes(o.status)&&String(o.due_date||"").slice(0,10)===key).forEach(o=>marks.push({kind:"order",id:o.id,title:o.title}));return marks}
     function formatDate(date){if(!date)return "—";const d=new Date(String(date).slice(0,10)+"T00:00:00");if(Number.isNaN(d.getTime()))return "—";return new Intl.DateTimeFormat("th-TH",{day:"numeric",month:"short",year:"numeric"}).format(d)}
     function formatMonth(date){return new Intl.DateTimeFormat("th-TH",{month:"long",year:"numeric"}).format(date)}
     function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error("โหลดไลบรารีไม่สำเร็จ"));document.head.appendChild(s)})}
@@ -223,9 +321,9 @@
     function renderFilterOptions(){const building=$("building").value,rb=$("rBuilding").value,floor=$("floor").value,names=buildingNames(),opts=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");$("building").innerHTML=`<option value="${RESERVED_BUILDING}">ทุกอาคาร</option>`+opts;$("rBuilding").innerHTML=`<option value="${RESERVED_BUILDING}">ทุกอาคาร</option>`+opts;$("building").value=names.includes(building)?building:RESERVED_BUILDING;$("rBuilding").value=names.includes(rb)?rb:RESERVED_BUILDING;renderFloorOptions(floor)}
     function renderFloorOptions(keep){const b=$("building").value,fl=floorsOf(b),hasNone=rooms.some(r=>(b===RESERVED_BUILDING||r.building===b)&&r.floor==null);$("floor").innerHTML=`<option value="${RESERVED_BUILDING}">ทุกชั้น</option>`+fl.map(f=>`<option value="${f}">${esc(floorLabel(f))}</option>`).join("")+(hasNone?'<option value="ไม่ระบุ">ไม่ระบุชั้น</option>':"");const ok=keep===RESERVED_BUILDING||fl.map(String).includes(String(keep))||(keep==="ไม่ระบุ"&&hasNone);$("floor").value=ok?keep:RESERVED_BUILDING;$("renameBuildingBtn").style.display=isManager()&&b!==RESERVED_BUILDING&&dataReady?"":"none"}
     function emptyRoomMessage(){if(appStatusKind==="error")return"โหลดข้อมูลไม่สำเร็จ";if(appStatusKind==="info")return"กำลังโหลดข้อมูล...";return rooms.length?"ไม่พบห้องที่ตรงกับตัวกรอง":"ยังไม่มีห้อง/อุปกรณ์ในฐานข้อมูล"}
-    function renderRooms(){const search=$("search").value.trim().toLowerCase(),building=$("building").value,floor=$("floor").value,filter=$("roomFilter").value;const visible=rooms.filter(r=>{const open=r.jobs.some(j=>!["เสร็จสิ้น","ยกเลิก"].includes(j.status));return(!search||`${r.number} ${r.jobs.map(j=>j.title).join(" ")}`.toLowerCase().includes(search))&&(building===RESERVED_BUILDING||r.building===building)&&(floor===RESERVED_BUILDING||(floor==="ไม่ระบุ"?r.floor==null:String(r.floor)===String(floor)))&&(filter===RESERVED_BUILDING||(filter==="มีงานค้าง"&&open)||(filter==="ไม่พร้อมใช้งาน"&&r.status==="ไม่พร้อมใช้งาน"))});if(!visible.length){$("roomMap").innerHTML=`<div class="empty">${esc(emptyRoomMessage())}</div>`;return}const groups=[],index=new Map();visible.forEach(r=>{const k=`${r.building}\u0000${r.floor??"n"}`;if(!index.has(k)){const g={building:r.building,floor:r.floor,items:[]};index.set(k,g);groups.push(g)}index.get(k).items.push(r)});groups.sort((a,b)=>collator.compare(a.building||"",b.building||"")||cmpFloor(a.floor,b.floor));$("roomMap").innerHTML=groups.map(g=>`<section class="floor"><div class="floor-title"><strong>${esc(g.building)} · ${esc(floorLabel(g.floor))}</strong><span class="muted">${g.items.length} รายการ</span></div><div class="room-grid">${g.items.map(r=>{const open=r.jobs.filter(j=>!["เสร็จสิ้น","ยกเลิก"].includes(j.status));return`<button type="button" class="room-card" data-room-id="${esc(r.id)}" data-status="${esc(r.status)}">${open.length?`<span class="count">${open.length}</span>`:""}<div class="room-number">${esc(r.number)}</div><div class="room-status">${esc(r.status)}</div><div class="room-task">${open[0]?esc(open[0].title):"ไม่มีงานค้าง"}</div></button>`}).join("")}</div></section>`).join("");document.querySelectorAll(".room-card").forEach(card=>card.onclick=()=>openDrawer(card.dataset.roomId))}
-    function eventClass(type){const value=String(type||"");if(value.includes("ซ่อม"))return"repair";if(value.includes("ทำความสะอาด"))return"clean";return"urgent"}
-    function renderCalendar(){const year=calendarMonth.getFullYear(),month=calendarMonth.getMonth();$("monthLabel").textContent=formatMonth(calendarMonth);const names=["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"],days=new Date(year,month+1,0).getDate(),start=new Date(year,month,1).getDay();let html=names.map(d=>`<div class="weekday">${d}</div>`).join("");for(let i=0;i<start;i++)html+='<div class="day blank"></div>';for(let day=1;day<=days;day++){const key=`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`,events=[];rooms.forEach(r=>r.jobs.forEach(j=>{if(String(j.date||"").slice(0,10)===key)events.push({room:r.number,...j})}));html+=`<div class="day"><div class="day-number">${day}</div>${events.length?events.map(ev=>`<div class="event ${eventClass(ev.type)}">${esc(ev.room)} · ${esc(ev.type)}<br>${esc(ev.title)}<br><strong>${esc(ev.status)}</strong></div>`).join(""):'<div class="no-events">ไม่มีงาน</div>'}</div>`}for(let i=0;i<(7-(start+days)%7)%7;i++)html+='<div class="day blank"></div>';$("calendar").innerHTML=html}
+    function renderRooms(){const search=$("search").value.trim().toLowerCase(),building=$("building").value,floor=$("floor").value,filter=$("roomFilter").value;const visible=rooms.filter(r=>{const open=r.jobs.some(j=>!["เสร็จสิ้น","ยกเลิก"].includes(j.status));return(!search||`${r.number} ${r.jobs.map(j=>j.title).join(" ")}`.toLowerCase().includes(search))&&(building===RESERVED_BUILDING||r.building===building)&&(floor===RESERVED_BUILDING||(floor==="ไม่ระบุ"?r.floor==null:String(r.floor)===String(floor)))&&(filter===RESERVED_BUILDING||(filter==="มีงานค้าง"&&open)||(filter==="ไม่พร้อมใช้งาน"&&r.status==="ไม่พร้อมใช้งาน"))});if(!visible.length){$("roomMap").innerHTML=`<div class="empty">${esc(emptyRoomMessage())}</div>`;return}const groups=[],index=new Map();visible.forEach(r=>{const k=`${r.building}\u0000${r.floor??"n"}`;if(!index.has(k)){const g={building:r.building,floor:r.floor,items:[]};index.set(k,g);groups.push(g)}index.get(k).items.push(r)});groups.sort((a,b)=>collator.compare(a.building||"",b.building||"")||cmpFloor(a.floor,b.floor));$("roomMap").innerHTML=groups.map(g=>`<section class="floor"><div class="floor-title"><strong>${esc(g.building)} · ${esc(floorLabel(g.floor))}</strong><span class="muted">${g.items.length} รายการ</span></div><div class="room-grid">${g.items.map(r=>{const open=r.jobs.filter(j=>!["เสร็จสิ้น","ยกเลิก"].includes(j.status));return`<button type="button" class="room-card" data-room-id="${esc(r.id)}" data-status="${esc(r.status)}">${open.length?`<span class="count">${open.length}</span>`:""}<div class="room-number">${esc(r.number)}</div><span class="badge ${STATUS_CLASS[r.status]||"ooo"}">${esc(r.status)}</span><div class="room-task">${open[0]?esc(open[0].title):"ไม่มีงานค้าง"}</div></button>`}).join("")}</div></section>`).join("");document.querySelectorAll(".room-card").forEach(card=>card.onclick=()=>openDrawer(card.dataset.roomId))}
+    function renderJobs(){const rows=[];rooms.forEach(r=>r.jobs.forEach(j=>rows.push({room:r,job:j})));rows.sort((a,b)=>String(a.job.date||"9999").localeCompare(String(b.job.date||"9999"))||collator.compare(a.room.number,b.room.number));const target=$("jobList");if(!target)return;if(!rows.length){target.innerHTML=`<div class="empty">${esc(rooms.length?"ไม่มีใบงาน":emptyRoomMessage())}</div>`;return}target.innerHTML=rows.map(({room,job})=>`<button type="button" class="jobrow" data-room-id="${esc(room.id)}"><div><b>${esc(room.number)}</b> · ${esc(job.type)}<div>${esc(job.title)}</div><div class="muted">${esc(job.assignee||"ยังไม่มอบหมาย")} · ${esc(formatDate(job.date))} · ${esc(job.status)}</div></div><span class="badge ${jobTone(job.type)==="clean"?"clean":jobTone(job.type)==="fix"?"fix":"ready"}">${esc(job.status)}</span></button>`).join("");target.querySelectorAll(".jobrow").forEach(row=>row.onclick=()=>openDrawer(row.dataset.roomId))}
+    function renderCalendar(){const ds=Array.from({length:14},(_,i)=>addDays(calendarStart,i));const wd=["อา","จ","อ","พ","พฤ","ศ","ส"],mon=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];$("monthLabel").textContent=`${ds[0].getDate()} ${mon[ds[0].getMonth()]} – ${ds[13].getDate()} ${mon[ds[13].getMonth()]} ${ds[13].getFullYear()+543}`;const pick=$("calStart");if(pick&&document.activeElement!==pick)pick.value=isoDate(calendarStart);const keyOf=d=>isoDate(d);const head=ds.map(d=>`<div class="headcell${d.getDay()===0||d.getDay()===6?" we":""}">${wd[d.getDay()]}<br>${d.getDate()} ${mon[d.getMonth()]}</div>`).join("");const metrics=[["อัตราพร้อมใช้ %",d=>{const key=keyOf(d);const ready=rooms.filter(r=>r.status==="พร้อมใช้งาน"&&!openJobsOn(r,key).length).length;return rooms.length?Math.round(ready/rooms.length*100):0}],["ห้องทั้งหมด",()=>rooms.length],["กำลังซ่อม",d=>{const key=keyOf(d);return rooms.filter(r=>r.status==="กำลังซ่อม"||openJobsOn(r,key).some(j=>String(j.type).includes("ซ่อม"))).length}],["พร้อมใช้",d=>{const key=keyOf(d);return rooms.filter(r=>r.status==="พร้อมใช้งาน"&&!openJobsOn(r,key).length).length}],["ปิดปรับปรุง",()=>rooms.filter(r=>r.status==="ไม่พร้อมใช้งาน").length]];const sums=metrics.map(([lab,fn])=>`<div class="sumcell lab">${lab}</div>`+ds.map(d=>`<div class="sumcell${d.getDay()===0||d.getDay()===6?" we":""}">${fn(d)}</div>`).join("")).join("");const groups=[];if(!rooms.length)groups.push(`<div class="group">ยังไม่มีห้อง</div>`);const seen=new Set();rooms.forEach(r=>{const token=`${r.building}\u0000${r.floor??"n"}`;if(seen.has(token))return;seen.add(token);const list=rooms.filter(x=>x.building===r.building&&x.floor===r.floor);groups.push(`<button type="button" class="group" data-g="${esc(token)}">${calendarCollapsed[token]?"▸":"▾"} ${esc(r.building)} · ${esc(floorLabel(r.floor))}</button>`);if(calendarCollapsed[token])return;list.forEach(room=>{const items=[];ds.forEach((d,i)=>{const key=keyOf(d);openJobsOn(room,key).forEach(j=>items.push({i,title:j.title,tone:jobTone(j.type),kind:"job"}));pmMarksFor(room,key).forEach(m=>items.push({i,title:m.title,tone:"pm",kind:m.kind,id:m.id}))});const used={};items.forEach(item=>{used[item.i]=(used[item.i]||0)+1;item.lane=used[item.i]});const lanes=Math.max(1,...Object.values(used),0);const cells=ds.map((d,i)=>`<div class="cell${d.getDay()===0||d.getDay()===6?" we":""}" style="grid-column:${i+1};grid-row:1 / span ${lanes}" data-cell-room="${esc(room.id)}" data-day="${keyOf(d)}"></div>`).join("");const blocks=items.map(item=>`<button type="button" class="block ${item.tone}" style="grid-column:${item.i+1};grid-row:${item.lane}" data-job-room="${esc(room.id)}" ${item.kind==="plan"||item.kind==="order"?`data-pm-focus="${item.kind}" data-id="${esc(item.id)}"`:""}><i>${esc(item.title)}</i></button>`).join("");groups.push(`<div class="roomcell"><span class="room-number">${esc(room.number)}</span><button class="badge ${STATUS_CLASS[room.status]||"ooo"}" type="button" data-cycle="${esc(room.id)}">${esc(room.status)}</button></div><div class="track" style="grid-template-rows:repeat(${lanes},46px)">${cells}${blocks}</div>`)})});$("calendar").innerHTML=`<div class="headcell roomh">≡ สรุปภาพรวม</div>${head}${sums}${groups.join("")}`}
 
     async function openDrawer(roomId){selectedRoom=rooms.find(r=>r.id===roomId);if(!selectedRoom)return;$("drawerBuilding").textContent=`${selectedRoom.building} · ${floorLabel(selectedRoom.floor)}`;$("drawerTitle").textContent=selectedRoom.number;const jobs=selectedRoom.jobs.length?selectedRoom.jobs.map(j=>`<div class="job"><strong>${esc(j.title)}</strong><div class="job-meta">${esc(j.type)} · วันที่ ${esc(formatDate(j.date))}</div><div class="job-meta">ผู้รับผิดชอบ: ${esc(j.assignee||"ยังไม่มอบหมาย")}</div>${j.detail?`<div class="job-meta">${esc(j.detail)}</div>`:""}<div class="tag">สถานะงาน: ${esc(j.status)}</div><div class="status-editor"><select class="job-status-select" data-job-id="${esc(j.id)}">${jobStatusOptions.map(st=>`<option ${st===j.status?"selected":""}>${esc(st)}</option>`).join("")}</select><button type="button" class="btn save-job-status" data-job-id="${esc(j.id)}">บันทึก</button></div><div class="photo-list" id="photos-${esc(j.id)}"><span class="muted">กำลังโหลดรูปภาพ...</span></div><div class="field"><label>เพิ่มรูปภาพ</label><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" class="job-photo-input" data-job-id="${esc(j.id)}"></div></div>`).join(""):'<div class="muted">ยังไม่มีงานในรายการนี้</div>';const manager=isManager()?`<div class="section"><h3>เปลี่ยนสถานะห้อง</h3><div class="status-editor"><select id="newRoomStatus">${roomStatusOptions.map(st=>`<option ${st===selectedRoom.status?"selected":""}>${esc(st)}</option>`).join("")}</select><button type="button" class="btn" id="saveRoomStatus">บันทึก</button></div></div><div class="section"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="editRoomBtn" type="button">✎ แก้ไขห้อง / ย้ายอาคาร-ชั้น</button><button class="btn secondary" id="deleteRoomBtn" type="button" style="color:var(--red);border-color:var(--red)">🗑 ลบห้อง</button></div></div>`:'<div class="section muted">การเปลี่ยนสถานะห้องทำได้โดยผู้จัดการ</div>';$("drawerContent").innerHTML=`<div class="section"><strong>สถานะ:</strong> ${esc(selectedRoom.status)}<div style="margin-top:10px"><button type="button" class="btn" id="roomNewJob">＋ แจ้งงานในรายการนี้</button></div></div>${manager}<div class="section"><h3>รายการงาน</h3>${jobs}</div>`;$("overlay").classList.add("show");$("drawer").classList.add("show");$("roomNewJob").onclick=()=>openModal(selectedRoom.id);if($("saveRoomStatus"))$("saveRoomStatus").onclick=()=>updateRoomStatus();if($("editRoomBtn"))$("editRoomBtn").onclick=()=>openRoomModal(selectedRoom);if($("deleteRoomBtn"))$("deleteRoomBtn").onclick=()=>deleteRoom();document.querySelectorAll(".save-job-status").forEach(b=>b.onclick=()=>updateJobStatus(b.dataset.jobId));document.querySelectorAll(".job-photo-input").forEach(input=>input.onchange=()=>{const file=input.files?.[0];if(file)uploadJobPhoto(input.dataset.jobId,file);input.value=""});try{await loadDrawerPhotos(selectedRoom)}catch(err){showToast(thaiError(err))}}
     async function signedPhotoUrl(path){const{data,error}=await supabaseClient.storage.from("job-photos").createSignedUrl(path,3600);if(error||!data?.signedUrl)return"";return data.signedUrl}
@@ -244,11 +342,18 @@
     $("rReset").onclick=()=>{["rFrom","rTo"].forEach(id=>$(id).value="");["rBuilding","rRoomStatus","rJobType","rJobStatus"].forEach(id=>$(id).value=RESERVED_BUILDING);renderReport()};
     $("rDownload").onclick=async()=>{const button=$("rDownload"),picked=reportRows.filter((_,i)=>reportSelected.has(i));if(!picked.length)return showToast("กรุณาเลือกอย่างน้อย 1 แถว");button.disabled=true;try{await ensureXlsx();const cols=Object.keys(picked[0]),ws=XLSX.utils.json_to_sheet(picked,{header:cols}),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"รายงาน");XLSX.writeFile(wb,`รายงาน-${todayISO()}.xlsx`);showToast(`ดาวน์โหลดแล้ว ${picked.length} แถว`)}catch(err){showToast(thaiError(err))}finally{button.disabled=reportSelected.size===0}};
 
-    const viewMeta={rooms:["roomsView","รายการห้อง/อุปกรณ์","สถานะห้องและสถานะใบงานแยกจากกัน"],calendar:["calendarView","ปฏิทินงาน","สถานะห้องและสถานะใบงานแยกจากกัน"],report:["reportView","รายงาน","สถานะห้องและสถานะใบงานแยกจากกัน"],pm:["pmView","บำรุงรักษาเชิงป้องกัน","แผนตรวจเช็ค ใบงาน และประวัติอุปกรณ์"]};
-    document.querySelectorAll("nav.tabs .tab").forEach(tab=>tab.onclick=()=>{document.querySelectorAll("nav.tabs .tab").forEach(t=>t.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));tab.classList.add("active");const[viewId,title,subtitle]=viewMeta[tab.dataset.view];$(viewId).classList.add("active");$("pageTitle").textContent=title;$("pageSubtitle").textContent=subtitle;const pm=tab.dataset.view==="pm";$("summary").style.display=pm?"none":"";$("newJobBtn").style.display=pm?"none":"";$("addRoomBtn").style.display=!pm&&isManager()?"inline-block":"none";if(tab.dataset.view==="calendar")renderCalendar();if(tab.dataset.view==="report")renderReport(false);if(pm)window.HotelPM?.open()});
+    const viewMeta={rooms:["roomsView","ผังห้อง","สถานะห้องและงานค้างแยกตามอาคาร"],calendar:["calendarView","ปฏิทินตารางห้อง","งานแจ้งซ่อม ความสะอาด และบำรุงรักษาในรอบ 14 วัน"],jobs:["jobsView","รายการใบงาน","งานทุกห้องจากข้อมูลจริง"],report:["reportView","รายงานสรุป","กรองและดาวน์โหลดรายงานได้ตามเดิม"],pm:["pmView","บำรุงรักษา","แผนตรวจเช็ค ใบงาน และประวัติอุปกรณ์"]};
+    function showView(name,opts={}){document.querySelectorAll(".nav-view").forEach(t=>t.classList.toggle("on",t.dataset.view===name));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));const meta=viewMeta[name];if(!meta)return;$(meta[0]).classList.add("active");$("pageTitle").textContent=meta[1];$("pageSubtitle").textContent=meta[2];const pm=name==="pm";$("summary").hidden=pm||name==="calendar";$("newJobBtn").style.display=pm?"none":"";$("addRoomBtn").style.display=!pm&&isManager()?"inline-block":"none";$("side")?.classList.remove("open");if(name==="calendar")renderCalendar();if(name==="jobs")renderJobs();if(name==="report")renderReport(false);if(pm&&!opts.skipPm)window.HotelPM?.open()}
+    document.querySelectorAll(".nav-view").forEach(tab=>tab.onclick=()=>showView(tab.dataset.view));
     ["search","floor","roomFilter"].forEach(id=>$(id).addEventListener("input",renderRooms));$("building").addEventListener("input",()=>{renderFloorOptions($("floor").value);renderRooms()});
     $("newJobBtn").onclick=()=>openModal();$("addRoomBtn").onclick=()=>openRoomModal();$("closeDrawer").onclick=closeDrawer;$("overlay").onclick=closeDrawer;$("closeModal").onclick=closeModal;$("cancelModal").onclick=closeModal;$("modalWrap").onclick=e=>{if(e.target===$("modalWrap"))closeModal()};
-    $("prevMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()-1,1);renderCalendar()};$("nextMonth").onclick=()=>{calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+1,1);renderCalendar()};$("thisMonth").onclick=()=>{const n=new Date();calendarMonth=new Date(n.getFullYear(),n.getMonth(),1);renderCalendar()};
+    $("prevMonth").onclick=()=>{calendarStart=addDays(calendarStart,-14);renderCalendar()};$("nextMonth").onclick=()=>{calendarStart=addDays(calendarStart,14);renderCalendar()};$("thisMonth").onclick=()=>{const n=new Date();n.setHours(0,0,0,0);calendarStart=n;renderCalendar()};
+    $("calStart").onchange=e=>{const next=parseISO(e.target.value);if(!e.target.value||Number.isNaN(next.getTime())){e.target.value=isoDate(calendarStart);return}calendarStart=next;renderCalendar()};
+    $("showPm").onchange=async e=>{showMaintenance=e.target.checked;if(showMaintenance&&supabaseReady&&!window.HotelPM?.snapshot?.()){try{await window.HotelPM?.open?.()}catch(err){}}renderCalendar()};
+    $("burger").onclick=()=>$("side").classList.toggle("open");
+    $("calendar").addEventListener("click",e=>{const cycle=e.target.closest("[data-cycle]");if(cycle){cycleRoomStatus(cycle.dataset.cycle);return}const pm=e.target.closest("[data-pm-focus]");if(pm){openPmItem(pm.dataset.pmFocus,pm.dataset.id);return}const job=e.target.closest("[data-job-room]");if(job){openDrawer(job.dataset.jobRoom);return}const group=e.target.closest("[data-g]");if(group){calendarCollapsed[group.dataset.g]=!calendarCollapsed[group.dataset.g];renderCalendar();return}const cell=e.target.closest("[data-cell-room]");if(!cell)return;const day=cell.dataset.day,room=rooms.find(r=>r.id===cell.dataset.cellRoom);const here=room?openJobsOn(room,day):[];if(here.length===1)openDrawer(room.id);else{openModal(cell.dataset.cellRoom);if($("jobDate"))$("jobDate").value=day}});
+    async function cycleRoomStatus(roomId){if(!isManager())return showToast("การเปลี่ยนสถานะห้องทำได้โดยผู้จัดการ");const room=rooms.find(r=>r.id===roomId);if(!room)return;const order=["พร้อมใช้งาน","รอทำความสะอาด","กำลังซ่อม","ไม่พร้อมใช้งาน"];const next=order[(Math.max(order.indexOf(room.status),0)+1)%order.length];if(!supabaseClient){if(previewRequested()){room.status=next;renderAll();return}return showToast("ระบบยังไม่พร้อม")}try{const{error}=await supabaseClient.from("rooms").update({status:next}).eq("id",roomId);if(error)return showToast(thaiError(error));await loadData();showToast(`สถานะห้อง ${room.number} เป็น ${next}`)}catch(err){showToast(thaiError(err))}}
+    async function openPmItem(kind,id){showView("pm",{skipPm:true});try{await window.HotelPM?.focusItem?.(kind,id)}catch(err){showToast(thaiError(err))}}
     document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if($("pmModalWrap")?.classList.contains("show"))return;if($("roomModalWrap").classList.contains("show"))return closeRoomModal();if($("modalWrap").classList.contains("show"))return closeModal();if($("drawer").classList.contains("show"))closeDrawer()});
     $("jobForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return showToast("กรุณาเข้าสู่ระบบก่อน");const button=e.submitter||e.currentTarget.querySelector("button[type=submit]"),roomId=$("jobRoom").value,title=$("jobTitle").value.trim(),file=$("jobPhoto").files[0];if(!roomId)return showToast("กรุณาเลือกห้อง/อุปกรณ์");if(!title)return showToast("กรุณากรอกหัวข้องาน");if(!$("jobDate").value)return showToast("กรุณาระบุวันที่");if(file){if(!imageContentType(file))return showToast("กรุณาเลือกไฟล์รูปภาพ (JPEG, PNG, WebP หรือ HEIC)");if(file.size>MAX_PHOTO_BYTES)return showToast("รูปภาพต้องมีขนาดไม่เกิน 10 MB")}button.disabled=true;try{const payload={room_id:roomId,job_type:$("jobType").value,title,detail:$("jobDetail").value.trim(),job_status:"รอดำเนินการ",scheduled_date:$("jobDate").value,assignee_name:$("jobAssignee").value.trim(),created_by:currentUser.id};const{data:job,error}=await supabaseClient.from("jobs").insert(payload).select("id").single();if(error||!job)return showToast(thaiError(error)||"บันทึกงานไม่สำเร็จ");let statusNote="";if($("jobRoomStatus").value&&isManager()){const{error:statusError}=await supabaseClient.from("rooms").update({status:$("jobRoomStatus").value}).eq("id",roomId);if(statusError)statusNote=`สถานะห้องไม่สำเร็จ: ${thaiError(statusError)}`}let photoError="";if(file)photoError=(await storePhoto(job.id,file))||"";closeModal();$("jobForm").reset();try{await loadData()}catch(loadErr){setAppStatus(thaiError(loadErr),"error");renderAll()}const notes=[statusNote,photoError?`รูปไม่สำเร็จ: ${photoError}`:""].filter(Boolean);showToast(notes.length?`บันทึกงานแล้ว · ${notes.join(" · ")}`:"บันทึกงานแล้ว");if(selectedRoom?.id===roomId)await openDrawer(roomId)}catch(err){showToast(thaiError(err))}finally{if(button)button.disabled=false}});
     async function storePhoto(jobId,file){const contentType=imageContentType(file);if(!contentType)return"กรุณาเลือกไฟล์รูปภาพ (JPEG, PNG, WebP หรือ HEIC)";if(file.size>MAX_PHOTO_BYTES)return"รูปภาพต้องมีขนาดไม่เกิน 10 MB";const safe=(file.name||"photo").replace(/[^a-zA-Z0-9._-]/g,"_")||"photo",path=`${jobId}/${crypto.randomUUID()}-${safe}`;const up=await supabaseClient.storage.from("job-photos").upload(path,file,{contentType,upsert:false});if(up.error)return`อัปโหลดไม่สำเร็จ: ${thaiError(up.error)}`;const ins=await supabaseClient.from("job_photos").insert({job_id:jobId,storage_path:path,file_name:file.name,content_type:contentType,file_size_bytes:file.size,uploaded_by:currentUser.id});if(ins.error){await supabaseClient.storage.from("job-photos").remove([path]);return`บันทึกข้อมูลรูปไม่สำเร็จ: ${thaiError(ins.error)}`}return null}
@@ -267,10 +372,12 @@
     async function renameBuilding(){if(!isManager())return;const old=$("building").value;if(!old||old===RESERVED_BUILDING)return;const next=(prompt(`เปลี่ยนชื่ออาคาร "${old}" เป็น`,old)||"").trim();if(!next||next===old)return;if(next===RESERVED_BUILDING)return showToast('ใช้ชื่อ "ทั้งหมด" ไม่ได้ เพราะเป็นค่าในตัวกรอง');if(buildingNames().some(name=>name!==old&&name===next)&&!confirm(`มีอาคาร "${next}" อยู่แล้ว ต้องการรวมห้องเข้าด้วยกันหรือไม่?`))return;try{const{error}=await supabaseClient.from("rooms").update({building:next}).eq("building",old);if(error)return showToast(thaiError(error));await loadData();$("building").value=buildingNames().includes(next)?next:RESERVED_BUILDING;renderFloorOptions(RESERVED_BUILDING);renderRooms();showToast("เปลี่ยนชื่ออาคารแล้ว")}catch(err){showToast(thaiError(err))}}
     $("roomBuilding").addEventListener("change",syncRoomBuildingUI);$("closeRoomModal").onclick=closeRoomModal;$("cancelRoomModal").onclick=closeRoomModal;$("roomModalWrap").onclick=e=>{if(e.target===$("roomModalWrap"))closeRoomModal()};$("renameBuildingBtn").onclick=renameBuilding;
     $("roomForm").addEventListener("submit",async e=>{e.preventDefault();if(!isManager())return;const number=$("roomNumber").value.trim(),building=buildingValue(),floorText=$("roomFloor").value.trim(),floor=floorText===""?null:Number(floorText),id=editingRoomId;if(!number||!building)return showToast("กรุณากรอกเลขห้องและอาคาร");if(building===RESERVED_BUILDING)return showToast('ใช้ชื่ออาคาร "ทั้งหมด" ไม่ได้');if(floor!==null&&!Number.isInteger(floor))return showToast("กรุณาระบุชั้นเป็นจำนวนเต็ม");if(rooms.some(r=>r.id!==id&&r.building===building&&String(r.number).trim()===number))return showToast("มีเลขห้อง/อุปกรณ์นี้ในอาคารเดียวกันแล้ว");const row={room_number:number,building,floor,notes:$("roomNotes").value.trim()||null},btn=$("saveRoomBtn");btn.disabled=true;try{const{error}=id?await supabaseClient.from("rooms").update(row).eq("id",id):await supabaseClient.from("rooms").insert({...row,status:"พร้อมใช้งาน"});if(error)return showToast(thaiError(error));closeRoomModal();await loadData();showToast(id?"แก้ไขห้อง/อุปกรณ์แล้ว":"เพิ่มห้อง/อุปกรณ์แล้ว");if(id&&selectedRoom?.id===id)await openDrawer(id)}catch(err){showToast(thaiError(err))}finally{btn.disabled=false}});
-    function renderAll(){renderSummary();renderFilterOptions();renderRooms();renderCalendar();renderReport()}
+    function renderAll(){renderSummary();renderFilterOptions();renderRooms();renderJobs();renderCalendar();renderReport()}
 
+    function previewRequested(){const host=location.hostname;return (host==="localhost"||host==="127.0.0.1")&&new URLSearchParams(location.search).get("preview")==="1"}
+    function seedPreview(){currentUser={id:"preview"};currentProfile={full_name:"ผู้จัดการเวร",role:"ผู้จัดการ",is_active:true};$("currentUser").textContent="ผู้จัดการเวร · ผู้จัดการ";$("signOutBtn").style.display="inline-block";$("addRoomBtn").style.display="inline-block";const day=new Date();day.setHours(0,0,0,0);const d=n=>isoDate(addDays(day,n));const job=(id,room,type,title,date,status="รอดำเนินการ")=>({id,room_id:room,type,title,detail:"",status,date,assignee:String(type).includes("ซ่อม")?"ช่างเอก":"แม่บ้าน",photos:[]});const mk=(id,number,building,floor,status,jobs)=>({id,number,building,floor,status,notes:"",jobs});rooms=sortRooms([mk("r101","101","อาคาร A",1,"พร้อมใช้งาน",[]),mk("r102","102","อาคาร A",1,"รอทำความสะอาด",[job("j1","r102","ทำความสะอาด","ทำความสะอาดหลังเช็คเอาต์",d(0))]),mk("r103","103","อาคาร A",1,"กำลังซ่อม",[job("j2","r103","ซ่อม","แอร์ไม่เย็น",d(1),"กำลังดำเนินการ")]),mk("r104","104","อาคาร A",1,"พร้อมใช้งาน",[]),mk("r105","105","อาคาร A",1,"พร้อมใช้งาน",[]),mk("r201","201","อาคาร A",2,"กำลังซ่อม",[job("j3","r201","ซ่อม","ตรวจระบบไฟฟ้า",d(2))]),mk("r202","202","อาคาร A",2,"พร้อมใช้งาน",[]),mk("r204","204","อาคาร A",2,"รอทำความสะอาด",[job("j4","r204","ซ่อม","ไฟห้องน้ำเสีย",d(0))]),mk("r205","205","อาคาร A",2,"พร้อมใช้งาน",[]),mk("b01","B01","อาคาร B",1,"ไม่พร้อมใช้งาน",[]),mk("b02","B02","อาคาร B",1,"พร้อมใช้งาน",[job("j5","b02","ทำความสะอาด","เตรียมห้องรับแขก",d(1))]),mk("b03","B03","อาคาร B",1,"พร้อมใช้งาน",[])]);dataReady=true;showAuth("app");showView("calendar");renderAll()}
     async function bootPublicAsset(){try{await window.HotelPM.openPublic(publicAssetToken())}catch(err){window.HotelPM?.showPublicError?.(thaiError(err))}}
-    async function initialize(){publishHotelApp();if(window.HotelPM?.fixtureRequested?.()){currentUser={id:"00000000-0000-4000-8000-000000000001"};currentProfile={full_name:"ช่างตัวอย่าง",role:"ผู้จัดการ",is_active:true};$("currentUser").textContent="ช่างตัวอย่าง · ผู้จัดการ";$("signOutBtn").style.display="inline-block";$("addRoomBtn").style.display="inline-block";if(publicAssetToken()){showAuth("app");document.documentElement.classList.add("pm-public");await bootPublicAsset();return}showAuth("app");renderAll();document.querySelector('nav.tabs .tab[data-view="pm"]')?.click();return}if(publicAssetToken())document.documentElement.classList.add("pm-public");else setLoginMsg("กำลังโหลดระบบ...",true);try{await ensureSupabase();const callback=readAuthParams();if(callback.recovery)recoveryMode=true;supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);supabaseReady=true;publishHotelApp();supabaseClient.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;markRecovery();showAuth("reset")}else if(event==="SIGNED_OUT"&&!recoveryMode){currentUser=null;currentProfile=null;rooms=[];dataReady=false;window.HotelPM?.reset?.();showAuth("login")}});if(publicAssetToken()){await bootPublicAsset();try{const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)await loadProfile(data.session.user);if(publicAssetToken())document.documentElement.classList.add("pm-public")}catch(err){}return}const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;const sessionUser=data.session?.user||null;if(recoveryMode||(hasRecoveryMark()&&sessionUser)){if(!sessionUser){recoveryMode=false;clearRecoveryMark();showAuth("login");setLoginMsg(callback.error?thaiError({message:callback.error,code:callback.error}):"ลิงก์ตั้งรหัสผ่านไม่ถูกต้องหรือหมดอายุ กรุณาขอลิงก์ใหม่");return}recoveryMode=true;markRecovery();showAuth("reset");setResetMsg("");setLoginMsg("");return}if(callback.error){showAuth("login");setLoginMsg(thaiError({message:callback.error,code:callback.error}));return}if(sessionUser)await loadProfile(sessionUser);else{showAuth("login");setLoginMsg("")}}catch(err){recoveryMode=false;if(publicAssetToken()){window.HotelPM?.showPublicError?.(thaiError(err));return}showAuth("login");setLoginMsg(thaiError(err))}}
+    async function initialize(){publishHotelApp();if(window.HotelPM?.fixtureRequested?.()){currentUser={id:"00000000-0000-4000-8000-000000000001"};currentProfile={full_name:"ช่างตัวอย่าง",role:"ผู้จัดการ",is_active:true};$("currentUser").textContent="ช่างตัวอย่าง · ผู้จัดการ";$("signOutBtn").style.display="inline-block";$("addRoomBtn").style.display="inline-block";if(publicAssetToken()){showAuth("app");document.documentElement.classList.add("pm-public");await bootPublicAsset();return}showAuth("app");renderAll();showView("pm");return}if(previewRequested()){seedPreview();return}if(publicAssetToken())document.documentElement.classList.add("pm-public");else setLoginMsg("กำลังโหลดระบบ...",true);try{await ensureSupabase();const callback=readAuthParams();if(callback.recovery)recoveryMode=true;supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);supabaseReady=true;publishHotelApp();supabaseClient.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;markRecovery();showAuth("reset")}else if(event==="SIGNED_OUT"&&!recoveryMode){currentUser=null;currentProfile=null;rooms=[];dataReady=false;window.HotelPM?.reset?.();showAuth("login")}});if(publicAssetToken()){await bootPublicAsset();try{const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)await loadProfile(data.session.user);if(publicAssetToken())document.documentElement.classList.add("pm-public")}catch(err){}return}const{data,error}=await supabaseClient.auth.getSession();if(error)throw error;const sessionUser=data.session?.user||null;if(recoveryMode||(hasRecoveryMark()&&sessionUser)){if(!sessionUser){recoveryMode=false;clearRecoveryMark();showAuth("login");setLoginMsg(callback.error?thaiError({message:callback.error,code:callback.error}):"ลิงก์ตั้งรหัสผ่านไม่ถูกต้องหรือหมดอายุ กรุณาขอลิงก์ใหม่");return}recoveryMode=true;markRecovery();showAuth("reset");setResetMsg("");setLoginMsg("");return}if(callback.error){showAuth("login");setLoginMsg(thaiError({message:callback.error,code:callback.error}));return}if(sessionUser)await loadProfile(sessionUser);else{showAuth("login");setLoginMsg("")}}catch(err){recoveryMode=false;if(publicAssetToken()){window.HotelPM?.showPublicError?.(thaiError(err));return}showAuth("login");setLoginMsg(thaiError(err))}}
     window.addEventListener("hashchange",()=>{if(recoveryMode)return;if(publicAssetToken()){document.documentElement.classList.add("pm-public");const toastEl=$("toast");if(toastEl)toastEl.classList.remove("show");window.HotelPM?.openPublic?.(publicAssetToken());return}if(document.documentElement.classList.contains("pm-public"))showAuth(currentProfile?"app":"login")});
     initialize();
   </script>

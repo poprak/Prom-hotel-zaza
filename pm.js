@@ -1245,6 +1245,26 @@
     hydratePhotos();
   }
 
+  function snapshot() {
+    if (!ui.model) return null;
+    return { assets: ui.model.assets || [], plans: ui.model.plans || [], orders: ui.model.orders || [] };
+  }
+
+  async function focusItem(kind, id) {
+    ensureShell();
+    if (!ui.model) await reload();
+    if (kind === "order") {
+      ui.view = "order";
+      ui.orderId = id;
+    } else {
+      const order = openOrder(id);
+      if (order) { ui.view = "order"; ui.orderId = order.id; }
+      else { ui.view = "asset"; ui.assetId = planById(id)?.asset_id || ""; }
+    }
+    markTab();
+    renderBody();
+  }
+
   function reset() {
     ui.model = null;
     ui.schemaMissing = false;
@@ -1328,6 +1348,8 @@
     fixtureRequested,
     isPublicRoute: () => !!publicTokenFromHash(),
     open: openApp,
+    snapshot,
+    focusItem,
     reset,
     openPublic,
     showPublicError(message) { showPublicMessage(`<h1>โหลดไม่สำเร็จ</h1><p>${esc(message || "")}</p>`); }
