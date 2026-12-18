@@ -105,8 +105,11 @@ button,input{font:inherit;color:inherit}
 .tab .ico{width:22px;height:22px}
 @media(min-width:860px){
   body{padding:28px 0 40px}
-  .app{min-height:844px;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.16)}
-  .tabbar{position:sticky;bottom:0;transform:none;left:auto;width:auto;margin:0 -16px -96px;border-radius:0 0 28px 28px}
+  .app{height:min(844px,calc(100vh - 56px));min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;padding:0;box-shadow:0 24px 60px rgba(15,23,42,.16)}
+  .stage{flex:1;overflow:auto;padding:12px 16px 16px}
+  .tabbar{position:relative;left:auto;transform:none;width:auto;flex:none}
+  #joblist{padding-bottom:0}
+  .cta-wrap{position:sticky;bottom:12px;margin-top:12px}
 }
 
 
@@ -127,6 +130,7 @@ button,input{font:inherit;color:inherit}
 </head>
 <body class="theme-3">
   <div class="app">
+    <div class="stage">
     <section id="home" class="view">
       <div class="greet">โรงแรมซาซ่า</div>
       <div class="hello">สวัสดี สมหญิง</div>
@@ -293,6 +297,7 @@ button,input{font:inherit;color:inherit}
       <div class="sum"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg><div><b>20 ธ.ค. · ห้อง 201</b><div class="when">ซ่อมไฟห้องน้ำ</div></div></div>
       <div class="sum"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 6.2L20 10l-6.4 1.8L12 18l-1.6-6.2L4 10l6.4-1.8L12 2Z"/></svg><div><b>22 ธ.ค. · AC-01</b><div class="when">บำรุงรักษา ล้างแอร์ส่วนกลาง</div></div></div>
     </section>
+    </div>
 
     <nav class="tabbar">
       <button class="tab" type="button" data-go="home"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg><span>หน้าหลัก</span></button>
@@ -307,6 +312,8 @@ button,input{font:inherit;color:inherit}
       document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.dataset.go===id));
       document.querySelector(".cta-wrap").style.display = id==="jobs" ? "block" : "none";
       window.scrollTo(0,0);
+      const stage=document.querySelector(".stage");
+      if(stage) stage.scrollTop=0;
     }
     document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click", ()=>show(b.dataset.go)));
     document.getElementById("seg").addEventListener("click", e=>{
