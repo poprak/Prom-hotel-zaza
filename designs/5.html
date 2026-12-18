@@ -3,108 +3,331 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>แบบที่ 5 · สดใส</title>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+  <title>แบบที่ 5 · โหมดมืด กราไฟต์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    *{box-sizing:border-box}
-    body{margin:0;background:#fff7e8;color:#1b1b1b;font:15px/1.5 Prompt,sans-serif}
-    .wrap{max-width:920px;margin:0 auto;padding:14px}
-    header{background:#ff5d3a;color:#fff;border-radius:22px;padding:16px;display:flex;justify-content:space-between;align-items:center}
-    header b{font-size:22px}
-    nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-    nav button{border:3px solid #1b1b1b;background:#fff;border-radius:14px;padding:8px 4px;font:inherit;font-weight:600;font-size:13px}
-    nav button.on{background:#ffd23f}
-    .screen{display:none}.screen.on{display:block}
-    h2{font-size:28px;margin:6px 0}
-    .sub{margin:0 0 10px}
-    .metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .metric{border:3px solid #1b1b1b;border-radius:16px;padding:10px 12px;font-weight:700}
-    .metric b{font-size:28px;display:block}
-    .g{background:#b6f25c}.r{background:#ff8fab}.o{background:#ffd23f}.p{background:#9bf6ff}
-    .floor{margin:14px 0 8px;font-weight:700;font-size:16px}
-    .rooms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .room{border:3px solid #1b1b1b;border-radius:18px;padding:12px;text-align:left;font:inherit;font-weight:600;background:#fff}
-    .num{font-size:26px;font-weight:700}
-    .st{font-size:13px}.job{font-weight:400;font-size:12px;margin-top:4px}
-    .card{background:#fff;border:3px solid #1b1b1b;border-radius:20px;padding:16px}
-    label{display:block;font-weight:600;margin:10px 0 4px}
-    input{width:100%;border:3px solid #1b1b1b;border-radius:12px;padding:10px;font:inherit}
-    .btn{width:100%;margin-top:14px;border:3px solid #1b1b1b;background:#2ec4b6;border-radius:14px;padding:12px;font:inherit;font-weight:700;font-size:18px}
-    .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-    .day{background:#fff;border:2px solid #1b1b1b;border-radius:10px;min-height:52px;padding:4px;font-size:11px;font-weight:600}
-    .hd{background:#ffd23f;text-align:center;min-height:0}
-    .ev{background:#ff5d3a;color:#fff;border-radius:6px;padding:1px 3px;margin-top:2px;font-weight:600}
-    .row{display:flex;justify-content:space-between;gap:8px;background:#fff;border:3px solid #1b1b1b;border-radius:16px;padding:12px;margin-bottom:8px}
-    @media(min-width:800px){.rooms,.metrics{grid-template-columns:repeat(4,1fr)}}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:"Prompt",sans-serif;font-size:15px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding:12px 16px 96px}
+.ico{width:22px;height:22px;display:block;fill:currentColor}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top h1{font-size:20px;margin:0;font-weight:700}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
+.avatar .ico{width:18px;height:18px}
+.view{display:none}
+.view.on{display:block}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;justify-content:space-between;align-items:center;min-height:86px}
+.kpi b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.kpi span{font-size:12px;color:var(--muted)}
+.bubble{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.bubble .ico{width:18px;height:18px}
+.b-green{background:#e7f8ee;color:#16a34a}
+.b-orange{background:#fff1e6;color:#f47b20}
+.b-purple{background:#f3e8ff;color:#7c3aed}
+.b-blue{background:#e7f0ff;color:#2563eb}
+.search{display:flex;align-items:center;gap:8px;background:var(--search);border-radius:14px;padding:11px 12px;color:var(--muted);margin:8px 0}
+.search input{border:0;background:transparent;width:100%;outline:none}
+.filters{display:flex;gap:8px;overflow:auto;padding-bottom:4px;margin-bottom:8px}
+.filters button,.seg button{border:0;background:var(--card);color:var(--muted);border-radius:999px;padding:8px 12px;box-shadow:var(--shadow);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.filters button.on,.seg button.on{background:var(--brand);color:#fff}
+.filters .ico,.seg .ico{width:16px;height:16px}
+.alert{background:var(--alert);color:var(--alertink);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;margin:8px 0 4px}
+.alert .ico{width:18px;height:18px}
+.floor{margin:16px 0 8px;font-size:14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}
+.tile{border:0;background:transparent;padding:0;text-align:center}
+.rno{font-size:13px;font-weight:700;margin-bottom:6px}
+.box{height:92px;border-radius:16px;position:relative;display:grid;place-items:center;overflow:hidden;box-shadow:var(--shadow)}
+.box > .ico{width:30px;height:30px;color:#fff}
+.box.ready{background:#22c55e}
+.box.clean{background:#ddd6fe}
+.box.fix{background:#e7e5e4}
+.box.down{background:#fb7185}
+.box.pm{background:#bfdbfe}
+.strip{position:absolute;left:0;right:0;bottom:0;height:28px;background:#3f3f46;display:flex;justify-content:center;align-items:center;gap:8px}
+.strip .ico{width:16px;height:16px;color:#fff;fill:#fff}
+.mini{display:grid;place-items:center}
+.seg{display:flex;gap:8px;overflow:auto;margin-bottom:12px}
+.job{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.job-top{display:flex;gap:10px;align-items:center}
+.job-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center}
+.job-ico.fix{background:#fff1e6;color:#f47b20}
+.job-ico.clean{background:#f3e8ff;color:#7c3aed}
+.job-ico.pm{background:#e7f0ff;color:#2563eb}
+.job-room{font-weight:700}
+.job-type{font-size:12px;color:var(--muted)}
+.job-main{flex:1}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.pill.done{background:#e7f8ee;color:#15803d}
+.pill.wait{background:#fff6db;color:#a16207}
+.pill.fix{background:#fff1e6;color:#c2410c}
+.pill.plan{background:#e7f0ff;color:#1d4ed8}
+.dash{border-top:1px dashed var(--line);margin:10px 0}
+.job-title{font-weight:600}
+.job-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.cta-wrap{position:fixed;left:50%;transform:translateX(-50%);width:min(430px,100%);bottom:74px;padding:0 16px;z-index:5}
+.cta{width:100%;border:0;border-radius:16px;padding:14px;font-weight:700;font-size:16px;display:flex;justify-content:center;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.cta .ico{width:18px;height:18px}
+.cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.month{font-size:20px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;font-size:12px;color:var(--muted);font-weight:600}
+.day{background:var(--card);border-radius:12px;min-height:52px;padding:6px 4px;box-shadow:var(--shadow);text-align:center}
+.day.empty{background:transparent;box-shadow:none}
+.day.today{outline:2px solid var(--brand)}
+.day b{font-size:13px}
+.dots{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.dot{width:6px;height:6px;border-radius:50%;display:block}
+.dot.f{background:#f47b20}.dot.c{background:#7c3aed}.dot.p{background:#2563eb}
+.sum{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;display:flex;gap:10px;align-items:center;margin-top:10px}
+.sum .when{font-size:12px;color:var(--muted)}
+.home-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+.home-card h3{margin:0 0 10px;font-size:15px}
+.bldg{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bldg:first-of-type{border-top:0}
+.bname{font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:6px;color:var(--muted);font-size:12px}
+.badge{min-width:28px;height:24px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 8px}
+.menu{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.menu button{border:0;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:12px 4px 10px;display:grid;justify-items:center;gap:6px;font-size:11px;font-weight:600}
+.menu .bubble{width:42px;height:42px;border-radius:14px}
+.greet{font-size:13px;color:var(--muted)}
+.hello{font-size:22px;font-weight:700;margin:2px 0 12px}
+.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(430px,100%);background:var(--nav);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px 12px;z-index:6}
+.tab{border:0;background:transparent;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted)}
+.tab .ico{width:22px;height:22px}
+@media(min-width:860px){
+  body{padding:28px 0 40px}
+  .app{min-height:844px;border-radius:28px;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,.16)}
+  .tabbar{position:sticky;bottom:0;transform:none;left:auto;width:auto;margin:0 -16px -96px;border-radius:0 0 28px 28px}
+}
+
+
+    :root{
+      --page:#07090c; --bg:#0f141b; --card:#1b2430; --ink:#f4f7fb; --muted:#93a0b3;
+      --line:#2a3544; --brand:#ff8a3d; --brand2:#3ee0b0; --nav:#141b24;
+      --shadow:0 10px 24px rgba(0,0,0,.35); --radius:18px;
+      --search:#243041; --alert:#3a2a16; --alertink:#ffd7a8;
+    }
+    body{background:#07090c}
+    .tabbar{background:#141b24;border-top:1px solid #2a3544}
+    .tab{color:#93a0b3}
+    .tab.on{color:#ff8a3d}
+    .cta{background:#ff8a3d;color:#1a1008}
+    .badge{background:#fb7185;color:#1a1008}
+    .search{background:#243041;color:#f4f7fb}
+    .search input{color:#f4f7fb}
+    .pill.wait{background:#3a3218;color:#fbbf24}
+    .pill.done{background:#12352c;color:#3ee0b0}
+    .pill.fix{background:#3a2418;color:#ff8a3d}
+    .pill.plan{background:#15283a;color:#7dd3fc}
+    .box.ready{background:#14915c}
+    .box.clean{background:#2a3548}
+    .box.fix{background:#2a3548}
+    .box.down{background:#7f1d1d}
+    .theme-5 .box.clean{background:#4c3d66}
+    .theme-5 .box.fix{background:#4a4036}
+    .theme-5 .box.pm{background:#1e3a5f}
+    .theme-5 .box.down{background:#9f1239}
+    
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header><b>งานโรงแรม!</b><span>สมหญิง</span></header>
-    <nav>
-      <button data-s="login">เข้าสู่ระบบ</button>
-      <button class="on" data-s="rooms">ผังห้อง</button>
-      <button data-s="cal">ปฏิทิน</button>
-      <button data-s="report">รายงาน</button>
+<body class="theme-5">
+  <div class="app">
+    <section id="home" class="view">
+      <div class="greet">โรงแรมซาซ่า</div>
+      <div class="hello">สวัสดี สมหญิง</div>
+      <div class="home-card">
+        <h3>เลือกอาคารที่ต้องการจัดการ</h3>
+        <div class="bldg">
+          <div>
+            <div class="bname">อาคาร A</div>
+            <div class="stats"><span>ซ่อม 2 ห้อง</span><span>สะอาด 1 ห้อง</span><span>พร้อม 6 ห้อง</span><span>งานค้าง 3</span></div>
+          </div>
+          <span class="badge">3</span>
+        </div>
+        <div class="bldg">
+          <div>
+            <div class="bname">อาคาร B</div>
+            <div class="stats"><span>PM 1 รายการ</span><span>พร้อม 2 ห้อง</span><span>งานค้าง 1</span><span>อุปกรณ์ส่วนกลาง</span></div>
+          </div>
+          <span class="badge">1</span>
+        </div>
+      </div>
+      <div class="menu">
+        <button type="button" data-go="rooms"><span class="bubble b-orange"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg></span>ผังห้อง</button>
+        <button type="button" data-go="jobs"><span class="bubble b-purple"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span>แจ้งซ่อม</button>
+        <button type="button" data-go="cal"><span class="bubble b-blue"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Z"/></svg></span>ปฏิทิน</button>
+        <button type="button" data-go="jobs"><span class="bubble b-green"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2Zm2-3h3V8H6v8Zm5 0h3V4h-3v12Zm5 0h3v-6h-3v6Z"/></svg></span>รายงาน</button>
+      </div>
+    </section>
+
+    <section id="rooms" class="view on">
+      <div class="top"><h1>ผังห้อง</h1><div class="avatar" aria-hidden="true"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4 0-7 2-7 4.5V21h14v-2.5C19 16 16 14 12 14Z"/></svg></div></div>
+      <div class="kpis">
+        <div class="kpi"><div><b>72%</b><span>อัตราพร้อมใช้</span></div><span class="bubble b-green"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></span></div>
+        <div class="kpi"><div><b>2 ห้อง</b><span>กำลังซ่อม</span></div><span class="bubble b-orange"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span></div>
+        <div class="kpi"><div><b>1 ห้อง</b><span>รอทำความสะอาด</span></div><span class="bubble b-purple"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></span></div>
+        <div class="kpi"><div><b>8 ห้อง</b><span>พร้อมใช้งาน</span></div><span class="bubble b-blue"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8h2v4h7V9h7a3 3 0 0 1 3 3v6h-2v-2H5v2H3Zm4-8a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg></span></div>
+      </div>
+      <label class="search"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 10.5 4Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg><input placeholder="ค้นหาด้วยหมายเลขห้อง" aria-label="ค้นหาห้อง"></label>
+      <div class="filters">
+        <button class="on" type="button">ทุกสถานะ</button>
+        <button type="button">พร้อมใช้</button>
+        <button type="button">ซ่อม</button>
+        <button type="button">สะอาด</button>
+      </div>
+      <div class="alert"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.2L4.3 15.2A1 1 0 0 0 5 17h14a1 1 0 0 0 .7-1.8L18 12.2V9a6 6 0 0 0-6-6Zm0 18a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 21Z"/></svg><div><b>มีงานซ่อมค้างในอาคาร A</b><div>2 ห้อง · ไฟห้องน้ำและแอร์</div></div></div>
+      <h3 class="floor">ชั้นที่ 1 · อาคาร A</h3><div class="grid"><button class="tile" type="button" aria-label="101 พร้อมใช้งาน">
+      <div class="rno">101</div>
+      <div class="box ready"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></div>
+    </button><button class="tile" type="button" aria-label="102 รอทำความสะอาด">
+      <div class="rno">102</div>
+      <div class="box clean"><div class="strip"><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></span></div></div>
+    </button><button class="tile" type="button" aria-label="103 กำลังซ่อม">
+      <div class="rno">103</div>
+      <div class="box fix"><div class="strip"><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span></div></div>
+    </button><button class="tile" type="button" aria-label="104 พร้อมใช้งาน">
+      <div class="rno">104</div>
+      <div class="box ready"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></div>
+    </button><button class="tile" type="button" aria-label="105 พร้อมใช้งาน">
+      <div class="rno">105</div>
+      <div class="box ready"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></div>
+    </button><button class="tile" type="button" aria-label="106 กำลังซ่อม">
+      <div class="rno">106</div>
+      <div class="box fix"><div class="strip"><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span></div></div>
+    </button></div><h3 class="floor">ชั้นที่ 2 · อาคาร A</h3><div class="grid"><button class="tile" type="button" aria-label="201 ไม่พร้อมใช้งาน">
+      <div class="rno">201</div>
+      <div class="box down"><div class="strip"><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></span></div></div>
+    </button><button class="tile" type="button" aria-label="202 พร้อมใช้งาน">
+      <div class="rno">202</div>
+      <div class="box ready"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></div>
+    </button><button class="tile" type="button" aria-label="203 รอทำความสะอาด">
+      <div class="rno">203</div>
+      <div class="box clean"><div class="strip"><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></span></div></div>
+    </button></div><h3 class="floor">ชั้นที่ 1 · อาคาร B</h3><div class="grid"><button class="tile" type="button" aria-label="B01 พร้อมใช้งาน">
+      <div class="rno">B01</div>
+      <div class="box ready"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></div>
+    </button><button class="tile" type="button" aria-label="B02 พร้อมใช้งาน">
+      <div class="rno">B02</div>
+      <div class="box ready"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></div>
+    </button><button class="tile" type="button" aria-label="AC-01 บำรุงรักษา">
+      <div class="rno">AC-01</div>
+      <div class="box pm"><div class="strip"><span class="mini"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span></div></div>
+    </button></div>
+    </section>
+
+    <section id="jobs" class="view">
+      <div class="top"><h1>งานแจ้งซ่อม</h1></div>
+      <div class="seg" id="seg">
+        <button class="on" type="button" data-k="all"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8a4 4 0 0 1 4 4v10a6 6 0 0 1-12 0V8h2v9a4 4 0 0 0 8 0V7a2 2 0 0 0-4 0v9h2V7a4 4 0 0 1 8 0v10a6 6 0 0 1-12 0V8a2 2 0 0 1 2-2Z"/></svg>ทั้งหมด</button>
+        <button type="button" data-k="fix"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg>ซ่อม</button>
+        <button type="button" data-k="clean"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg>ทำความสะอาด</button>
+        <button type="button" data-k="pm"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 6.2L20 10l-6.4 1.8L12 18l-1.6-6.2L4 10l6.4-1.8L12 2Z"/></svg>บำรุงรักษา</button>
+      </div>
+      <div id="joblist"><article class="job" data-kind="fix">
+          <div class="job-top">
+            <div class="job-ico fix"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></div>
+            <div class="job-main">
+              <div class="job-room">ห้อง 201</div>
+              <div class="job-type">แจ้งซ่อม</div>
+            </div>
+            <span class="pill fix">กำลังซ่อม</span>
+          </div>
+          <div class="dash"></div>
+          <div class="job-title">ไฟห้องน้ำเสีย</div>
+          <div class="job-meta"><span>ช่างเอก</span><span>แจ้งเมื่อ 2 วัน</span></div>
+        </article>
+<article class="job" data-kind="clean">
+          <div class="job-top">
+            <div class="job-ico clean"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></div>
+            <div class="job-main">
+              <div class="job-room">ห้อง 102</div>
+              <div class="job-type">ทำความสะอาด</div>
+            </div>
+            <span class="pill wait">รอการยืนยัน</span>
+          </div>
+          <div class="dash"></div>
+          <div class="job-title">เช็คเอาต์เช้านี้</div>
+          <div class="job-meta"><span>แม่บ้านเดือน</span><span>แจ้งเมื่อ 3 ชั่วโมง</span></div>
+        </article>
+<article class="job" data-kind="fix">
+          <div class="job-top">
+            <div class="job-ico fix"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></div>
+            <div class="job-main">
+              <div class="job-room">ห้อง 103</div>
+              <div class="job-type">แจ้งซ่อม</div>
+            </div>
+            <span class="pill done">เสร็จสิ้น</span>
+          </div>
+          <div class="dash"></div>
+          <div class="job-title">แอร์ไม่เย็น</div>
+          <div class="job-meta"><span>ช่างเอก</span><span>แจ้งเมื่อ 1 วัน</span></div>
+        </article>
+<article class="job" data-kind="pm">
+          <div class="job-top">
+            <div class="job-ico pm"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 6.2L20 10l-6.4 1.8L12 18l-1.6-6.2L4 10l6.4-1.8L12 2Z"/></svg></div>
+            <div class="job-main">
+              <div class="job-room">AC-01</div>
+              <div class="job-type">บำรุงรักษา</div>
+            </div>
+            <span class="pill plan">นัดหมายแล้ว</span>
+          </div>
+          <div class="dash"></div>
+          <div class="job-title">ล้างแอร์ส่วนกลาง</div>
+          <div class="job-meta"><span>ช่างนัด</span><span>แจ้งเมื่อ 4 วัน</span></div>
+        </article>
+<article class="job" data-kind="clean">
+          <div class="job-top">
+            <div class="job-ico clean"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></div>
+            <div class="job-main">
+              <div class="job-room">ห้อง 203</div>
+              <div class="job-type">ทำความสะอาด</div>
+            </div>
+            <span class="pill wait">รอดำเนินการ</span>
+          </div>
+          <div class="dash"></div>
+          <div class="job-title">เตรียมห้องวีไอพี</div>
+          <div class="job-meta"><span>แม่บ้านนิว</span><span>แจ้งเมื่อ 5 ชั่วโมง</span></div>
+        </article></div>
+      <div class="cta-wrap"><button class="cta" type="button"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6V5Z"/></svg>เพิ่มใบงาน</button></div>
+    </section>
+
+    <section id="cal" class="view">
+      <div class="cal-head"><div class="month">ธันวาคม 2569</div></div>
+      <div class="cal"><div class="dow">อา</div><div class="dow">จ</div><div class="dow">อ</div><div class="dow">พ</div><div class="dow">พฤ</div><div class="dow">ศ</div><div class="dow">ส</div><div class="day empty"></div><div class="day empty"></div><div class="day"><b>1</b><span class="dots"></span></div><div class="day"><b>2</b><span class="dots"></span></div><div class="day"><b>3</b><span class="dots"></span></div><div class="day"><b>4</b><span class="dots"></span></div><div class="day"><b>5</b><span class="dots"></span></div><div class="day"><b>6</b><span class="dots"></span></div><div class="day"><b>7</b><span class="dots"></span></div><div class="day"><b>8</b><span class="dots"></span></div><div class="day"><b>9</b><span class="dots"></span></div><div class="day"><b>10</b><span class="dots"></span></div><div class="day"><b>11</b><span class="dots"></span></div><div class="day"><b>12</b><span class="dots"></span></div><div class="day"><b>13</b><span class="dots"></span></div><div class="day"><b>14</b><span class="dots"></span></div><div class="day"><b>15</b><span class="dots"></span></div><div class="day"><b>16</b><span class="dots"></span></div><div class="day today"><b>17</b><span class="dots"><i class="dot c"></i><i class="dot f"></i></span></div><div class="day"><b>18</b><span class="dots"><i class="dot c"></i></span></div><div class="day"><b>19</b><span class="dots"></span></div><div class="day"><b>20</b><span class="dots"><i class="dot f"></i></span></div><div class="day"><b>21</b><span class="dots"></span></div><div class="day"><b>22</b><span class="dots"><i class="dot p"></i></span></div><div class="day"><b>23</b><span class="dots"></span></div><div class="day"><b>24</b><span class="dots"><i class="dot p"></i></span></div><div class="day"><b>25</b><span class="dots"></span></div><div class="day"><b>26</b><span class="dots"></span></div><div class="day"><b>27</b><span class="dots"></span></div><div class="day"><b>28</b><span class="dots"></span></div><div class="day"><b>29</b><span class="dots"></span></div><div class="day"><b>30</b><span class="dots"></span></div><div class="day"><b>31</b><span class="dots"></span></div><div class="day empty"></div><div class="day empty"></div></div>
+      <div class="sum"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg><div><b>18 ธ.ค. · ห้อง 102</b><div class="when">ทำความสะอาดหลังเช็คเอาต์</div></div></div>
+      <div class="sum"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg><div><b>20 ธ.ค. · ห้อง 201</b><div class="when">ซ่อมไฟห้องน้ำ</div></div></div>
+      <div class="sum"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.6 6.2L20 10l-6.4 1.8L12 18l-1.6-6.2L4 10l6.4-1.8L12 2Z"/></svg><div><b>22 ธ.ค. · AC-01</b><div class="when">บำรุงรักษา ล้างแอร์ส่วนกลาง</div></div></div>
+    </section>
+
+    <nav class="tabbar">
+      <button class="tab" type="button" data-go="home"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z"/></svg><span>หน้าหลัก</span></button>
+      <button class="tab on" type="button" data-go="rooms"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg><span>ผังห้อง</span></button>
+      <button class="tab" type="button" data-go="jobs"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg><span>งาน</span></button>
+      <button class="tab" type="button" data-go="cal"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Z"/></svg><span>ปฏิทิน</span></button>
     </nav>
-    <section id="login" class="screen">
-      <h2>เข้ามาเลย</h2><p class="sub">อีเมลกับรหัสผ่านของพนักงาน</p>
-      <div class="card">
-        <label>อีเมล</label><input value="somying@zaza.hotel">
-        <label>รหัสผ่าน</label><input type="password" value="••••••••">
-        <button class="btn">เข้าสู่ระบบ</button>
-      </div>
-    </section>
-    <section id="rooms" class="screen on">
-      <h2>ห้องวันนี้</h2><p class="sub">17 ธ.ค. 2569</p>
-      <div class="metrics">
-        <div class="metric g"><b>8</b>พร้อมใช้</div>
-        <div class="metric r"><b>2</b>ใช้ไม่ได้</div>
-        <div class="metric o"><b>3</b>กำลังซ่อม</div>
-        <div class="metric p"><b>1</b>รอทำความสะอาด</div>
-      </div>
-      <div class="floor">อาคาร A · ชั้น 1</div>
-      <div class="rooms">
-        <button class="room" style="background:#b6f25c"><div class="num">101</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
-        <button class="room" style="background:#9bf6ff"><div class="num">102</div><div class="st">รอทำความสะอาด</div><div class="job">เช็คเอาต์เช้านี้</div></button>
-        <button class="room" style="background:#ffd23f"><div class="num">103</div><div class="st">กำลังซ่อม</div><div class="job">แอร์ไม่เย็น</div></button>
-        <button class="room" style="background:#b6f25c"><div class="num">104</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
-      </div>
-      <div class="floor">อาคาร A · ชั้น 2</div>
-      <div class="rooms">
-        <button class="room" style="background:#ff8fab"><div class="num">201</div><div class="st">ไม่พร้อมใช้งาน</div><div class="job">ไฟห้องน้ำเสีย · 2 งาน</div></button>
-        <button class="room" style="background:#b6f25c"><div class="num">202</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
-      </div>
-      <div class="floor">อาคาร B · ชั้น 1</div>
-      <div class="rooms">
-        <button class="room" style="background:#b6f25c"><div class="num">B01</div><div class="st">พร้อมใช้งาน</div><div class="job">ไม่มีงานค้าง</div></button>
-        <button class="room" style="background:#ffd23f"><div class="num">AC-01</div><div class="st">กำลังซ่อม</div><div class="job">ล้างแอร์ส่วนกลาง</div></button>
-      </div>
-    </section>
-    <section id="cal" class="screen">
-      <h2>ธันวาคม</h2><p class="sub">2569 · งานบนปฏิทิน</p>
-      <div class="cal">
-        <div class="day hd">อา</div><div class="day hd">จ</div><div class="day hd">อ</div><div class="day hd">พ</div><div class="day hd">พฤ</div><div class="day hd">ศ</div><div class="day hd">ส</div>
-        <div class="day"></div><div class="day">1</div><div class="day">2</div><div class="day">3</div><div class="day">4</div><div class="day">5</div><div class="day">6</div>
-        <div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div><div class="day">11</div><div class="day">12</div><div class="day">13</div>
-        <div class="day">14</div><div class="day">15</div><div class="day">16</div><div class="day">17</div><div class="day">18<div class="ev">102 สะอาด</div></div><div class="day">19</div><div class="day">20<div class="ev">201 ซ่อม</div></div>
-        <div class="day">21</div><div class="day">22<div class="ev">แอร์ B</div></div><div class="day">23</div><div class="day">24</div><div class="day">25</div><div class="day">26</div><div class="day">27</div>
-        <div class="day">28</div><div class="day">29</div><div class="day">30</div><div class="day">31</div><div class="day"></div><div class="day"></div><div class="day"></div>
-      </div>
-    </section>
-    <section id="report" class="screen">
-      <h2>ใบงาน</h2><p class="sub">สามรายการที่ต้องดู</p>
-      <div class="row"><div><b>102</b><br>ทำความสะอาดหลังเช็คเอาต์</div><div>18 ธ.ค.<br>รอดำเนินการ</div></div>
-      <div class="row"><div><b>201</b><br>ไฟห้องน้ำเสีย</div><div>20 ธ.ค.<br>กำลังทำ</div></div>
-      <div class="row"><div><b>AC-01</b><br>ล้างแอร์ส่วนกลาง</div><div>22 ธ.ค.<br>นัดแล้ว</div></div>
-    </section>
   </div>
   <script>
-    document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-      document.querySelectorAll("nav button").forEach(x=>x.classList.remove("on"));
-      document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));
-      b.classList.add("on"); document.getElementById(b.dataset.s).classList.add("on");
+    function show(id){
+      document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id===id));
+      document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.dataset.go===id));
+      document.querySelector(".cta-wrap").style.display = id==="jobs" ? "block" : "none";
+    }
+    document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click", ()=>show(b.dataset.go)));
+    document.getElementById("seg").addEventListener("click", e=>{
+      const btn=e.target.closest("button"); if(!btn) return;
+      document.querySelectorAll("#seg button").forEach(x=>x.classList.toggle("on", x===btn));
+      const k=btn.dataset.k;
+      document.querySelectorAll(".job").forEach(j=>{j.style.display = (k==="all"||j.dataset.kind===k) ? "" : "none";});
     });
+    show("rooms");
   </script>
 </body>
 </html>
