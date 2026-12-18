@@ -52,10 +52,12 @@ button,input,select{font:inherit;color:inherit}
 .rno{font-weight:700;min-width:42px}
 .badge{border:0;border-radius:6px;color:#fff;font-size:11px;font-weight:700;padding:3px 6px;cursor:pointer}
 .badge.ready{background:#22a06b}.badge.clean{background:#f5a524}.badge.fix{background:#e11d48}
-.cell{background:#fff;min-height:46px;position:relative;cursor:pointer}
+.track{grid-column:span 14;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-auto-rows:46px;min-width:0}
+.cell{background:#fff;min-height:46px;cursor:pointer;border-right:1px solid #e8eef5;border-bottom:1px solid #e8eef5}
 .cell.we{background:#f8fafc}
-.block{position:absolute;left:4px;right:4px;top:8px;bottom:8px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 6px;overflow:hidden;white-space:nowrap;z-index:1}
-.block.fix{background:#f08a38}.block.clean{background:#ec4899}.block.pm{background:#14b8a6}
+.block{z-index:1;display:flex;align-items:stretch;padding:7px 4px;min-width:0;cursor:pointer;background:transparent}
+.block i{flex:1;border-radius:6px;color:#fff;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 6px;overflow:hidden;white-space:nowrap}
+.block.fix i{background:#f08a38}.block.clean i{background:#ec4899}.block.pm i{background:#14b8a6}
 .panel{padding:16px;overflow:auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.06)}
@@ -88,7 +90,6 @@ table.rep th{background:var(--accent);color:#fff}
   .side{position:fixed;z-index:15;top:102px;bottom:0;transform:translateX(-110%);transition:.2s;box-shadow:8px 0 24px rgba(0,0,0,.08)}
   .side.open{transform:none}
   .legend{display:none}
-  .navbtn span{display:none}
 }
 </style>
 </head>
@@ -97,10 +98,10 @@ table.rep th{background:var(--accent);color:#fff}
   <header class="top">
     <button class="burger" id="burger" type="button" aria-label="เมนู">☰</button>
     <div class="brand">ซาซ่า</div>
-    <button class="navbtn on" type="button" data-view="cal"><span>ปฏิทิน</span></button>
-    <button class="navbtn" type="button" data-view="floor"><span>ผังห้อง</span></button>
-    <button class="navbtn" type="button" data-view="jobs"><span>ใบงาน</span></button>
-    <button class="navbtn" type="button" data-view="report"><span>รายงาน</span></button>
+    <button class="navbtn on" type="button" data-view="cal" aria-label="ปฏิทิน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10zM8 14h3v3H8v-3z"/></svg><span>ปฏิทิน</span></button>
+    <button class="navbtn" type="button" data-view="floor" aria-label="ผังห้อง"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span>ผังห้อง</span></button>
+    <button class="navbtn" type="button" data-view="jobs" aria-label="ใบงาน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2z"/></svg><span>ใบงาน</span></button>
+    <button class="navbtn" type="button" data-view="report" aria-label="รายงาน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2zM6 16h3V9H6v7zm5 0h3V4h-3v12zm5 0h3V8h-3v8z"/></svg><span>รายงาน</span></button>
   </header>
   <div class="sub">
     <div class="prop">โรงแรมซาซ่า · อาคาร A และ B</div>
@@ -252,23 +253,27 @@ function renderCal(){
       groups.push(`<div class="group" data-g="${b}-${fl}">▾ ${b} · ชั้น ${fl}</div>`);
       list.filter(r=>r.floor===fl).forEach(r=>{
         if(collapsed[b+"-"+fl]) return;
-        let cells="",i=0;
-        const list=visibleJobs().filter(j=>j.room===r.id);
-        while(i<14){
-          const d=ds[i];
+        const mine=visibleJobs().filter(j=>j.room===r.id);
+        const lanes=[];
+        const bars=[];
+        [...mine].sort((a,c)=>parse(a.start)-parse(c.start)||a.id-c.id).forEach(job=>{
+          let s=0;
+          while(s<14&&!covers(job,ds[s])) s++;
+          if(s>=14) return;
+          let e=s;
+          while(e<14&&covers(job,ds[e])) e++;
+          let lane=0;
+          while(lanes[lane]!=null&&lanes[lane]>s) lane++;
+          lanes[lane]=e;
+          bars.push({job,col:s+1,span:e-s,lane:lane+1});
+        });
+        const laneCount=Math.max(1,lanes.length);
+        const cells=ds.map((d,idx)=>{
           const we=d.getDay()===0||d.getDay()===6?" we":"";
-          const job=list.find(j=>parse(j.start).getTime()===d.getTime()||(i===0&&parse(j.start)<d&&covers(j,d)));
-          if(job){
-            let span=1;
-            while(i+span<14&&covers(job,ds[i+span])) span++;
-            cells+=`<div class="cell${we}" style="grid-column:span ${span}" data-room="${r.id}" data-day="${iso(d)}"><div class="block ${job.type}" data-job="${job.id}">${job.title}</div></div>`;
-            i+=span;
-          }else{
-            cells+=`<div class="cell${we}" data-room="${r.id}" data-day="${iso(d)}"></div>`;
-            i++;
-          }
-        }
-        groups.push(`<div class="roomcell"><span class="rno">${r.id}</span><button class="badge ${r.status}" data-status="${r.id}" type="button">${STATUS_TH[r.status]}</button></div>${cells}`);
+          return `<div class="cell${we}" style="grid-column:${idx+1};grid-row:1 / span ${laneCount}" data-room="${r.id}" data-day="${iso(d)}"></div>`;
+        }).join("");
+        const blocks=bars.map(bar=>`<div class="block ${bar.job.type}" data-job="${bar.job.id}" style="grid-column:${bar.col} / span ${bar.span};grid-row:${bar.lane}"><i>${bar.job.title}</i></div>`).join("");
+        groups.push(`<div class="roomcell"><span class="rno">${r.id}</span><button class="badge ${r.status}" data-status="${r.id}" type="button">${STATUS_TH[r.status]}</button></div><div class="track" style="grid-template-rows:repeat(${laneCount},46px)">${cells}${blocks}</div>`);
       });
     });
   });
@@ -283,8 +288,9 @@ function renderJobs(){
   document.getElementById("jobBody").innerHTML=rows||`<p>ไม่มีใบงานในช่วงที่เลือก</p>`;
 }
 function renderReport(){
-  const fix=jobs.filter(j=>j.type==="fix").length, clean=jobs.filter(j=>j.type==="clean").length, pm=jobs.filter(j=>j.type==="pm").length;
-  const rows=jobs.map(j=>`<tr><td>${j.room}</td><td>${TYPE_TH[j.type]}</td><td>${j.title}</td><td>${j.start}</td><td>${j.end}</td><td>${j.who||"—"}</td></tr>`).join("");
+  const shown=visibleJobs();
+  const fix=shown.filter(j=>j.type==="fix").length, clean=shown.filter(j=>j.type==="clean").length, pm=shown.filter(j=>j.type==="pm").length;
+  const rows=shown.map(j=>`<tr><td>${j.room}</td><td>${TYPE_TH[j.type]}</td><td>${j.title}</td><td>${j.start}</td><td>${j.end}</td><td>${j.who||"—"}</td></tr>`).join("");
   document.getElementById("reportBody").innerHTML=`<div class="cards">
     <div class="card"><h3>แจ้งซ่อม</h3><div class="pad"><b style="font-size:28px">${fix}</b> ใบงาน</div></div>
     <div class="card"><h3>ทำความสะอาด</h3><div class="pad"><b style="font-size:28px">${clean}</b> ใบงาน</div></div>
@@ -304,7 +310,11 @@ document.getElementById("sheet").addEventListener("click",e=>{
   const g=e.target.closest(".group");
   if(g){collapsed[g.dataset.g]=!collapsed[g.dataset.g];render();return}
   const cell=e.target.closest(".cell");
-  if(cell) openDrawer(cell.dataset.room, parse(cell.dataset.day));
+  if(!cell) return;
+  const day=parse(cell.dataset.day);
+  const here=visibleJobs().filter(j=>j.room===cell.dataset.room&&covers(j,day));
+  if(here.length===1) openDrawer(null,null,here[0]);
+  else openDrawer(cell.dataset.room, day);
 });
 document.body.addEventListener("click",e=>{
   const st=e.target.closest("[data-status]");
@@ -322,7 +332,12 @@ document.getElementById("burger").onclick=()=>document.getElementById("side").cl
 document.getElementById("today").onclick=()=>{start=today0();render()};
 document.getElementById("prev").onclick=()=>{start=addDays(start,-14);render()};
 document.getElementById("next").onclick=()=>{start=addDays(start,14);render()};
-document.getElementById("startPick").onchange=e=>{start=parse(e.target.value);render()};
+document.getElementById("startPick").onchange=e=>{
+  const next=parse(e.target.value);
+  if(!e.target.value||Number.isNaN(next.getTime())){e.target.value=iso(start);return}
+  start=next;
+  render();
+};
 document.getElementById("showPm").onchange=e=>{showPm=e.target.checked;render()};
 document.getElementById("form").onsubmit=e=>{
   e.preventDefault();
