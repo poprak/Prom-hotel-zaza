@@ -24,7 +24,7 @@ button,input{font:inherit;color:inherit}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;justify-content:space-between;align-items:center;min-height:86px}
 .kpi b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em}
-.kpi span{font-size:12px;color:var(--muted)}
+.kpi > div > span{font-size:12px;color:var(--muted)}
 .bubble{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
 .bubble .ico{width:18px;height:18px}
 .b-green{background:#e7f8ee;color:#16a34a}
@@ -71,7 +71,8 @@ button,input{font:inherit;color:inherit}
 .dash{border-top:1px dashed var(--line);margin:10px 0}
 .job-title{font-weight:600}
 .job-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
-.cta-wrap{position:fixed;left:50%;transform:translateX(-50%);width:min(430px,100%);bottom:74px;padding:0 16px;z-index:5}
+#joblist{padding-bottom:76px}
+.cta-wrap{position:sticky;bottom:78px;z-index:5;margin-top:-64px}
 .cta{width:100%;border:0;border-radius:16px;padding:14px;font-weight:700;font-size:16px;display:flex;justify-content:center;align-items:center;gap:8px;box-shadow:0 10px 24px rgba(0,0,0,.12)}
 .cta .ico{width:18px;height:18px}
 .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
@@ -148,9 +149,9 @@ button,input{font:inherit;color:inherit}
         <div class="bldg">
           <div>
             <div class="bname">อาคาร A</div>
-            <div class="stats"><span>ซ่อม 2 ห้อง</span><span>สะอาด 1 ห้อง</span><span>พร้อม 6 ห้อง</span><span>งานค้าง 3</span></div>
+            <div class="stats"><span>ซ่อม 2 ห้อง</span><span>สะอาด 2 ห้อง</span><span>พร้อม 4 ห้อง</span><span>ปิดใช้ 1 ห้อง</span></div>
           </div>
-          <span class="badge">3</span>
+          <span class="badge">5</span>
         </div>
         <div class="bldg">
           <div>
@@ -164,17 +165,17 @@ button,input{font:inherit;color:inherit}
         <button type="button" data-go="rooms"><span class="bubble b-orange"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg></span>ผังห้อง</button>
         <button type="button" data-go="jobs"><span class="bubble b-purple"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span>แจ้งซ่อม</button>
         <button type="button" data-go="cal"><span class="bubble b-blue"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Z"/></svg></span>ปฏิทิน</button>
-        <button type="button" data-go="jobs"><span class="bubble b-green"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2Zm2-3h3V8H6v8Zm5 0h3V4h-3v12Zm5 0h3v-6h-3v6Z"/></svg></span>รายงาน</button>
+        <button type="button" data-go="jobs"><span class="bubble b-green"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8a4 4 0 0 1 4 4v10a6 6 0 0 1-12 0V8h2v9a4 4 0 0 0 8 0V7a2 2 0 0 0-4 0v9h2V7a4 4 0 0 1 8 0v10a6 6 0 0 1-12 0V8a2 2 0 0 1 2-2Z"/></svg></span>ใบงาน</button>
       </div>
     </section>
 
     <section id="rooms" class="view on">
       <div class="top"><h1>ผังห้อง</h1><div class="avatar" aria-hidden="true"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4 0-7 2-7 4.5V21h14v-2.5C19 16 16 14 12 14Z"/></svg></div></div>
       <div class="kpis">
-        <div class="kpi"><div><b>72%</b><span>อัตราพร้อมใช้</span></div><span class="bubble b-green"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></span></div>
+        <div class="kpi"><div><b>50%</b><span>อัตราพร้อมใช้</span></div><span class="bubble b-green"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l1.4-1.4 2.8 2.8 7.8-7.8L18.7 7 9.5 16.2Z"/></svg></span></div>
         <div class="kpi"><div><b>2 ห้อง</b><span>กำลังซ่อม</span></div><span class="bubble b-orange"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6.2 6.2L4 17l3 3 4.5-4.5a4.5 4.5 0 0 0 6.2-6.2L15 12l-3-3 2.7-2.7Z"/></svg></span></div>
-        <div class="kpi"><div><b>1 ห้อง</b><span>รอทำความสะอาด</span></div><span class="bubble b-purple"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></span></div>
-        <div class="kpi"><div><b>8 ห้อง</b><span>พร้อมใช้งาน</span></div><span class="bubble b-blue"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8h2v4h7V9h7a3 3 0 0 1 3 3v6h-2v-2H5v2H3Zm4-8a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg></span></div>
+        <div class="kpi"><div><b>2 ห้อง</b><span>รอทำความสะอาด</span></div><span class="bubble b-purple"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M11 1h2v12h-2V1Zm-6 13h14l1.6 8H3.4L5 14Zm3.1 1.8h1.6V20H8.1v-4.2Zm3.1 0h1.6V20h-1.6v-4.2Zm3.1 0H16V20h-1.7v-4.2Z"/></svg></span></div>
+        <div class="kpi"><div><b>6 ห้อง</b><span>พร้อมใช้งาน</span></div><span class="bubble b-blue"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V8h2v4h7V9h7a3 3 0 0 1 3 3v6h-2v-2H5v2H3Zm4-8a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg></span></div>
       </div>
       <label class="search"><svg class="ico " viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 0 1 5.2 10.4l4 4-1.4 1.4-4-4A6.5 6.5 0 1 1 10.5 4Zm0 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/></svg><input placeholder="ค้นหาด้วยหมายเลขห้อง" aria-label="ค้นหาห้อง"></label>
       <div class="filters">
@@ -319,6 +320,7 @@ button,input{font:inherit;color:inherit}
       document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id===id));
       document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on", t.dataset.go===id));
       document.querySelector(".cta-wrap").style.display = id==="jobs" ? "block" : "none";
+      window.scrollTo(0,0);
     }
     document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click", ()=>show(b.dataset.go)));
     document.getElementById("seg").addEventListener("click", e=>{
