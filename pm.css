@@ -5,7 +5,7 @@
 .pm-cal .calendar-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pm-cal .month-label,.pm-cal .wide{grid-column:1 / -1;min-width:0}
 .pm-wrap table.report{min-width:0}
-.pm-tab.active{color:#fff;background:var(--navy);border-color:var(--navy)}
+.pm-tab.active{color:#fff;background:var(--accent,var(--navy));border-color:var(--accent,var(--navy))}
 .pm-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:650;line-height:1.6}
 .pm-badge.overdue{background:#fdecec;color:var(--red)}
 .pm-badge.today{background:#fff4d8;color:var(--orange)}
