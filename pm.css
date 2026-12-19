@@ -6,6 +6,7 @@
 .pm-cal .month-label,.pm-cal .wide{grid-column:1 / -1;min-width:0}
 .pm-wrap table.report{min-width:0}
 .pm-tab.active{color:#fff;background:var(--navy);border-color:var(--navy)}
+.pm-tab.active{color:#fff;background:var(--accent,var(--navy));border-color:var(--accent,var(--navy))}
 .pm-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:650;line-height:1.6}
 .pm-badge.overdue{background:#fdecec;color:var(--red)}
 .pm-badge.today{background:#fff4d8;color:var(--orange)}
@@ -26,6 +27,9 @@ button.pm-card{cursor:pointer}
 .pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .pm-photo{width:100%;max-height:180px;object-fit:cover;border-radius:8px;background:#f8fafc}
 .pm-check{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);font-size:16px}
+#pmModalCard .pm-check{padding-left:21px;padding-right:21px}
+ #pmModalCard #pmQrPrint{padding:0 21px 21px}
+ #pmModalCard #pmQrPrint .modal-head{margin:0 -21px}
 .pm-check input{width:22px;height:22px;margin-top:3px;flex:0 0 auto}
 .pm-bars{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--border);border-radius:11px;padding:14px}
 .pm-bar-line{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center}
@@ -37,6 +41,7 @@ button.pm-card{cursor:pointer}
 .pm-check-row input[type="text"]{flex:1;min-width:0}
 .pm-qr svg{width:min(240px,70vw);height:auto}
 .pm-url{width:100%;font-size:13px}
+.pm-url{width:calc(100% - 42px);margin:0 21px;font-size:13px}
 #publicAsset{display:none}
 html.pm-public #loginPanel,
 html.pm-public #resetPanel,
