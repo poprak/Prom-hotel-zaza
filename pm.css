@@ -5,6 +5,7 @@
 .pm-cal .calendar-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pm-cal .month-label,.pm-cal .wide{grid-column:1 / -1;min-width:0}
 .pm-wrap table.report{min-width:0}
+.pm-tab.active{color:#fff;background:var(--navy);border-color:var(--navy)}
 .pm-tab.active{color:#fff;background:var(--accent,var(--navy));border-color:var(--accent,var(--navy))}
 .pm-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;font-weight:650;line-height:1.6}
 .pm-badge.overdue{background:#fdecec;color:var(--red)}
@@ -39,6 +40,7 @@ button.pm-card{cursor:pointer}
 .pm-check-row{display:flex;gap:8px;align-items:center;margin-top:8px}
 .pm-check-row input[type="text"]{flex:1;min-width:0}
 .pm-qr svg{width:min(240px,70vw);height:auto}
+.pm-url{width:100%;font-size:13px}
 .pm-url{width:calc(100% - 42px);margin:0 21px;font-size:13px}
 #publicAsset{display:none}
 html.pm-public #loginPanel,
