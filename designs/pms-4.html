@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กรมท่า-สเลต โทนพรีเมียม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --accent:#1E293B;
+  --accent-2:#0f172a;
+  --ink:#1e293b; --muted:#64748b; --line:#e6edf5; --bg:#f4f7fb; --card:#fff;
+  --summary:#334155; --summary-end:#1e293b; --head:#1E293B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Sans Thai",sans-serif;color:var(--ink);background:#eef3f8;font-size:14px}
+button,input,select{font:inherit;color:inherit}
+.app{min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+.top{height:56px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid var(--line);overflow:auto}
+.brand{font-weight:700;color:var(--accent);margin-right:8px;white-space:nowrap}
+.navbtn{border:0;background:transparent;border-radius:10px;padding:7px 10px;color:#475569;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.navbtn.on{background:#e2e8f0;color:#0f172a;font-weight:600}
+.sub{height:46px;background:#eaf3ff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px}
+.prop{font-weight:600}
+.admin{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:600}
+.body{flex:1;display:flex;min-height:0}
+.side{width:210px;background:#f8fafc;border-right:1px solid var(--line);padding:10px 8px;flex:none}
+.side button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:9px 10px;margin-bottom:2px;color:#334155}
+.side button.on{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.toolbar{display:flex;align-items:center;gap:8px;padding:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--line)}
+.cta{border:0;background:var(--accent);color:#fff;border-radius:8px;padding:8px 12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+.ghost{border:1px solid #d5deea;background:#fff;border-radius:8px;padding:7px 10px}
+.legend{margin-left:auto;display:flex;gap:10px;font-size:12px;color:#475569;flex-wrap:wrap}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px}
+.view{display:none;flex:1;min-height:0}
+.view.on{display:flex;flex-direction:column}
+.gridwrap{overflow:auto;flex:1;padding:12px}
+.sheet{display:grid;grid-template-columns:228px repeat(14,minmax(78px,1fr));min-width:1320px}
+.headcell,.sumcell,.group,.roomcell,.cell{border-right:1px solid rgba(255,255,255,.08);border-bottom:1px solid #e8eef5}
+.headrow{display:contents}
+.headcell{background:var(--head);color:#fff;padding:8px 6px;text-align:center;font-weight:600;position:sticky;top:0;z-index:3}
+.headcell.roomh{text-align:left;padding-left:12px;border-radius:10px 0 0 0;position:sticky;left:0;z-index:5}
+.headcell.we{background:color-mix(in srgb,var(--head) 78%,#0f172a)}
+.sumcell{background:var(--summary);color:#fff;padding:6px;text-align:center;font-size:12px}
+.sumcell.lab{text-align:left;padding-left:12px;position:sticky;left:0;z-index:4;font-weight:600}
+.sumcell.we{background:var(--summary-end)}
+.group{grid-column:1 / -1;background:var(--accent);color:#fff;padding:8px 12px;font-weight:700;cursor:pointer;position:sticky;left:0}
+.roomcell{background:#fff;position:sticky;left:0;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #e8eef5;border-right:1px solid #e8eef5}
+.rno{font-weight:700;min-width:42px}
+.badge{border:0;border-radius:6px;color:#fff;font-size:11px;font-weight:700;padding:3px 6px;cursor:pointer}
+.badge.ready{background:#22a06b}.badge.clean{background:#f5a524}.badge.fix{background:#e11d48}
+.track{grid-column:span 14;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-auto-rows:46px;min-width:0}
+.cell{background:#fff;min-height:46px;cursor:pointer;border-right:1px solid #e8eef5;border-bottom:1px solid #e8eef5}
+.cell.we{background:#f8fafc}
+.block{z-index:1;display:flex;align-items:stretch;padding:7px 4px;min-width:0;cursor:pointer;background:transparent}
+.block i{flex:1;border-radius:6px;color:#fff;font-style:normal;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 6px;overflow:hidden;white-space:nowrap}
+.block.fix i{background:#f08a38}.block.clean i{background:#ec4899}.block.pm i{background:#14b8a6}
+.panel{padding:16px;overflow:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 20px rgba(15,23,42,.06)}
+.card h3{margin:0;background:var(--accent);color:#fff;padding:10px 12px;font-size:15px}
+.card .pad{padding:12px}
+.jobrow{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 6px 16px rgba(15,23,42,.05);display:flex;justify-content:space-between;gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.tile{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 6px 16px rgba(15,23,42,.05)}
+.tile b{display:block;font-size:18px}
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.35);display:none;z-index:20}
+.mask.on{display:block}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:#fff;z-index:21;transform:translateX(105%);transition:.2s;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.12)}
+.drawer.on{transform:none}
+.dh{background:var(--accent);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.dh button{border:0;background:transparent;color:#fff;font-size:20px}
+.df{padding:16px;overflow:auto}
+label{display:block;font-size:12px;color:#64748b;margin:10px 0 4px}
+input,select{width:100%;border:1px solid #d5deea;border-radius:8px;padding:9px 10px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.save{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+.cancel{background:#fff;border:1px solid #d5deea;border-radius:8px;padding:9px 14px}
+.burger{display:none;border:1px solid #d5deea;background:#fff;border-radius:8px;padding:6px 8px}
+.ico{width:16px;height:16px;fill:currentColor;display:block}
+table.rep{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+table.rep th,table.rep td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+table.rep th{background:var(--accent);color:#fff}
+@media(max-width:900px){
+  .burger{display:inline-flex}
+  .side{position:fixed;z-index:15;top:102px;bottom:0;transform:translateX(-110%);transition:.2s;box-shadow:8px 0 24px rgba(0,0,0,.08)}
+  .side.open{transform:none}
+  .legend{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="burger" id="burger" type="button" aria-label="เมนู">☰</button>
+    <div class="brand">ซาซ่า</div>
+    <button class="navbtn on" type="button" data-view="cal" aria-label="ปฏิทิน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v2h6V2h2v2h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3V2zm13 8H4v10h16V10zM8 14h3v3H8v-3z"/></svg><span>ปฏิทิน</span></button>
+    <button class="navbtn" type="button" data-view="floor" aria-label="ผังห้อง"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span>ผังห้อง</span></button>
+    <button class="navbtn" type="button" data-view="jobs" aria-label="ใบงาน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-3-7 3V5a2 2 0 0 1 2-2z"/></svg><span>ใบงาน</span></button>
+    <button class="navbtn" type="button" data-view="report" aria-label="รายงาน"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4v-2zM6 16h3V9H6v7zm5 0h3V4h-3v12zm5 0h3V8h-3v8z"/></svg><span>รายงาน</span></button>
+  </header>
+  <div class="sub">
+    <div class="prop">โรงแรมซาซ่า · อาคาร A และ B</div>
+    <button class="admin" type="button">ผู้จัดการเวร</button>
+  </div>
+  <div class="body">
+    <aside class="side" id="side">
+      <button class="on" type="button" data-view="cal">ปฏิทินตารางห้อง</button>
+      <button type="button" data-view="floor">ผังห้อง</button>
+      <button type="button" data-view="jobs">รายการใบงาน</button>
+      <button type="button" data-view="report">รายงานสรุป</button>
+    </aside>
+    <div class="main">
+      <div class="toolbar">
+        <button class="cta" id="addBtn" type="button">+ สร้างใบงาน</button>
+        <input id="startPick" type="date">
+        <button class="ghost" id="today" type="button">วันนี้</button>
+        <button class="ghost" id="prev" type="button">‹ 14 วันก่อน</button>
+        <button class="ghost" id="next" type="button">14 วันถัดไป ›</button>
+        <label style="display:flex;align-items:center;gap:6px;margin:0"><input id="showPm" type="checkbox" checked style="width:auto"> แสดงงานบำรุงรักษา</label>
+        <div class="legend">
+          <span><i class="sw" style="background:#22a06b"></i>พร้อมใช้</span>
+          <span><i class="sw" style="background:#f5a524"></i>รอทำความสะอาด</span>
+          <span><i class="sw" style="background:#e11d48"></i>กำลังซ่อม</span>
+          <span><i class="sw" style="background:#14b8a6"></i>บำรุงรักษา</span>
+        </div>
+      </div>
+      <section id="cal" class="view on"><div class="gridwrap"><div class="sheet" id="sheet"></div></div></section>
+      <section id="floor" class="view"><div class="panel" id="floorBody"></div></section>
+      <section id="jobs" class="view"><div class="panel" id="jobBody"></div></section>
+      <section id="report" class="view"><div class="panel" id="reportBody"></div></section>
+    </div>
+  </div>
+</div>
+<div class="mask" id="mask"></div>
+<aside class="drawer" id="drawer">
+  <div class="dh"><span id="drawerTitle">สร้างใบงานใหม่</span><button type="button" id="closeDrawer">×</button></div>
+  <form class="df" id="form">
+    <div class="row2">
+      <div><label>วันที่เริ่ม</label><input id="fStart" type="date" required></div>
+      <div><label>วันที่สิ้นสุด</label><input id="fEnd" type="date" required></div>
+    </div>
+    <label>ห้อง</label>
+    <select id="fRoom"></select>
+    <label>ประเภทงาน</label>
+    <select id="fType">
+      <option value="fix">แจ้งซ่อม</option>
+      <option value="clean">ทำความสะอาด</option>
+      <option value="pm">บำรุงรักษา PM</option>
+    </select>
+    <label>หัวข้อ</label>
+    <input id="fTitle" required placeholder="เช่น แอร์ไม่เย็น">
+    <label>ผู้รับผิดชอบ</label>
+    <input id="fWho" placeholder="ช่างเอก">
+    <div class="actions">
+      <button class="cancel" type="button" id="cancel">ยกเลิก</button>
+      <button class="save" type="submit">บันทึกใบงาน</button>
+    </div>
+  </form>
+</aside>
+<script>
+const STATUS=["ready","clean","fix"];
+const STATUS_TH={ready:"พร้อมใช้",clean:"รอทำความสะอาด",fix:"กำลังซ่อม"};
+const TYPE_TH={fix:"แจ้งซ่อม",clean:"ทำความสะอาด",pm:"บำรุงรักษา"};
+const WD=["อา","จ","อ","พ","พฤ","ศ","ส"];
+const MON=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+function iso(d){const z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
+function parse(s){const [y,m,dd]=s.split("-").map(Number);return new Date(y,m-1,dd)}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function today0(){const t=new Date();t.setHours(0,0,0,0);return t}
+let start=today0();
+let showPm=true;
+let editId=null;
+let collapsed={};
+const rooms=[
+  ["101","อาคาร A",1],["102","อาคาร A",1],["103","อาคาร A",1],["104","อาคาร A",1],["105","อาคาร A",1],
+  ["201","อาคาร A",2],["202","อาคาร A",2],["203","อาคาร A",2],["204","อาคาร A",2],["205","อาคาร A",2],
+  ["B01","อาคาร B",1],["B02","อาคาร B",1],["B03","อาคาร B",1]
+].map(([id,building,floor])=>({id,building,floor,status:id==="201"||id==="103"?"fix":id==="102"||id==="204"?"clean":"ready"}));
+let seq=5;
+let jobs=[
+  {id:1,room:"102",type:"clean",title:"ทำความสะอาดหลังเช็คเอาต์",who:"แม่บ้านเดือน",start:iso(addDays(today0(),0)),end:iso(addDays(today0(),1))},
+  {id:2,room:"103",type:"fix",title:"แอร์ไม่เย็น",who:"ช่างเอก",start:iso(addDays(today0(),-1)),end:iso(addDays(today0(),2))},
+  {id:3,room:"201",type:"pm",title:"ตรวจระบบไฟฟ้า",who:"ช่างนัด",start:iso(addDays(today0(),2)),end:iso(addDays(today0(),4))},
+  {id:4,room:"204",type:"fix",title:"ไฟห้องน้ำเสีย",who:"ช่างเอก",start:iso(addDays(today0(),-2)),end:iso(addDays(today0(),0))},
+  {id:5,room:"B02",type:"clean",title:"เตรียมห้องรับแขก",who:"แม่บ้านนิว",start:iso(addDays(today0(),1)),end:iso(addDays(today0(),1))}
+];
+const days=()=>Array.from({length:14},(_,i)=>addDays(start,i));
+const visibleJobs=()=>jobs.filter(j=>showPm||j.type!=="pm");
+function covers(job,day){const s=parse(job.start),e=parse(job.end);return day>=s&&day<=e}
+function openDrawer(room,day,job){
+  editId=job?job.id:null;
+  document.getElementById("drawerTitle").textContent=job?"แก้ไขใบงาน":"สร้างใบงานใหม่";
+  document.getElementById("fRoom").value=job?job.room:room;
+  document.getElementById("fStart").value=job?job.start:iso(day);
+  document.getElementById("fEnd").value=job?job.end:iso(day);
+  document.getElementById("fType").value=job?job.type:"fix";
+  document.getElementById("fTitle").value=job?job.title:"";
+  document.getElementById("fWho").value=job?job.who:"";
+  document.getElementById("drawer").classList.add("on");
+  document.getElementById("mask").classList.add("on");
+}
+function closeDrawer(){
+  document.getElementById("drawer").classList.remove("on");
+  document.getElementById("mask").classList.remove("on");
+  editId=null;
+}
+function cycle(id){
+  const r=rooms.find(x=>x.id===id);
+  r.status=STATUS[(STATUS.indexOf(r.status)+1)%STATUS.length];
+  render();
+}
+function show(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===view));
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view));
+  document.getElementById("side").classList.remove("open");
+}
+function renderCal(){
+  const ds=days();
+  const sheet=document.getElementById("sheet");
+  const head=ds.map(d=>{
+    const we=d.getDay()===0||d.getDay()===6?" we":"";
+    return `<div class="headcell${we}">${WD[d.getDay()]}<br>${d.getDate()} ${MON[d.getMonth()]}</div>`;
+  }).join("");
+  const metrics=[
+    ["อัตราพร้อมใช้ %", d=>{
+      const busy=new Set(visibleJobs().filter(j=>covers(j,d)).map(j=>j.room));
+      const ready=rooms.filter(r=>r.status==="ready"&&!busy.has(r.id)).length;
+      return Math.round(ready/rooms.length*100);
+    }],
+    ["ห้องทั้งหมด", ()=>rooms.length],
+    ["กำลังซ่อม", d=>rooms.filter(r=>r.status==="fix"||visibleJobs().some(j=>j.room===r.id&&j.type==="fix"&&covers(j,d))).length],
+    ["พร้อมใช้", d=>{
+      const busy=new Set(visibleJobs().filter(j=>covers(j,d)).map(j=>j.room));
+      return rooms.filter(r=>r.status==="ready"&&!busy.has(r.id)).length;
+    }],
+    ["ปิดปรับปรุง", ()=>rooms.filter(r=>r.status==="fix").length]
+  ];
+  const sums=metrics.map(([lab,fn])=>`<div class="sumcell lab">${lab}</div>`+ds.map(d=>{
+    const we=d.getDay()===0||d.getDay()===6?" we":"";
+    return `<div class="sumcell${we}">${fn(d)}</div>`;
+  }).join("")).join("");
+  const groups=[];
+  const order=["อาคาร A","อาคาร B"];
+  order.forEach(b=>{
+    const list=rooms.filter(r=>r.building===b);
+    const floors=[...new Set(list.map(r=>r.floor))];
+    floors.forEach(fl=>{
+      groups.push(`<div class="group" data-g="${b}-${fl}">▾ ${b} · ชั้น ${fl}</div>`);
+      list.filter(r=>r.floor===fl).forEach(r=>{
+        if(collapsed[b+"-"+fl]) return;
+        const mine=visibleJobs().filter(j=>j.room===r.id);
+        const lanes=[];
+        const bars=[];
+        [...mine].sort((a,c)=>parse(a.start)-parse(c.start)||a.id-c.id).forEach(job=>{
+          let s=0;
+          while(s<14&&!covers(job,ds[s])) s++;
+          if(s>=14) return;
+          let e=s;
+          while(e<14&&covers(job,ds[e])) e++;
+          let lane=0;
+          while(lanes[lane]!=null&&lanes[lane]>s) lane++;
+          lanes[lane]=e;
+          bars.push({job,col:s+1,span:e-s,lane:lane+1});
+        });
+        const laneCount=Math.max(1,lanes.length);
+        const cells=ds.map((d,idx)=>{
+          const we=d.getDay()===0||d.getDay()===6?" we":"";
+          return `<div class="cell${we}" style="grid-column:${idx+1};grid-row:1 / span ${laneCount}" data-room="${r.id}" data-day="${iso(d)}"></div>`;
+        }).join("");
+        const blocks=bars.map(bar=>`<div class="block ${bar.job.type}" data-job="${bar.job.id}" style="grid-column:${bar.col} / span ${bar.span};grid-row:${bar.lane}"><i>${bar.job.title}</i></div>`).join("");
+        groups.push(`<div class="roomcell"><span class="rno">${r.id}</span><button class="badge ${r.status}" data-status="${r.id}" type="button">${STATUS_TH[r.status]}</button></div><div class="track" style="grid-template-rows:repeat(${laneCount},46px)">${cells}${blocks}</div>`);
+      });
+    });
+  });
+  sheet.innerHTML=`<div class="headcell roomh">≡ สรุปภาพรวม</div>${head}${sums}${groups.join("")}`;
+}
+function renderFloor(){
+  const html=rooms.map(r=>`<div class="tile"><b>${r.id}</b><div>${r.building} · ชั้น ${r.floor}</div><button class="badge ${r.status}" data-status="${r.id}" type="button">${STATUS_TH[r.status]}</button></div>`).join("");
+  document.getElementById("floorBody").innerHTML=`<div class="tiles">${html}</div>`;
+}
+function renderJobs(){
+  const rows=visibleJobs().map(j=>`<div class="jobrow"><div><b>${j.room}</b> · ${TYPE_TH[j.type]}<div>${j.title}</div><div style="color:#64748b;font-size:12px">${j.who||"—"} · ${j.start} – ${j.end}</div></div><button class="ghost" type="button" data-edit="${j.id}">แก้ไข</button></div>`).join("");
+  document.getElementById("jobBody").innerHTML=rows||`<p>ไม่มีใบงานในช่วงที่เลือก</p>`;
+}
+function renderReport(){
+  const shown=visibleJobs();
+  const fix=shown.filter(j=>j.type==="fix").length, clean=shown.filter(j=>j.type==="clean").length, pm=shown.filter(j=>j.type==="pm").length;
+  const rows=shown.map(j=>`<tr><td>${j.room}</td><td>${TYPE_TH[j.type]}</td><td>${j.title}</td><td>${j.start}</td><td>${j.end}</td><td>${j.who||"—"}</td></tr>`).join("");
+  document.getElementById("reportBody").innerHTML=`<div class="cards">
+    <div class="card"><h3>แจ้งซ่อม</h3><div class="pad"><b style="font-size:28px">${fix}</b> ใบงาน</div></div>
+    <div class="card"><h3>ทำความสะอาด</h3><div class="pad"><b style="font-size:28px">${clean}</b> ใบงาน</div></div>
+    <div class="card"><h3>บำรุงรักษา</h3><div class="pad"><b style="font-size:28px">${pm}</b> ใบงาน</div></div>
+  </div><table class="rep" style="margin-top:14px"><tr><th>ห้อง</th><th>ประเภท</th><th>หัวข้อ</th><th>เริ่ม</th><th>สิ้นสุด</th><th>ผู้รับผิดชอบ</th></tr>${rows}</table>`;
+}
+function render(){
+  document.getElementById("startPick").value=iso(start);
+  renderCal();renderFloor();renderJobs();renderReport();
+  document.getElementById("fRoom").innerHTML=rooms.map(r=>`<option value="${r.id}">${r.id} · ${r.building}</option>`).join("");
+}
+document.getElementById("sheet").addEventListener("click",e=>{
+  const st=e.target.closest("[data-status]");
+  if(st){cycle(st.dataset.status);return}
+  const block=e.target.closest("[data-job]");
+  if(block){openDrawer(null,null,jobs.find(j=>j.id===Number(block.dataset.job)));return}
+  const g=e.target.closest(".group");
+  if(g){collapsed[g.dataset.g]=!collapsed[g.dataset.g];render();return}
+  const cell=e.target.closest(".cell");
+  if(!cell) return;
+  const day=parse(cell.dataset.day);
+  const here=visibleJobs().filter(j=>j.room===cell.dataset.room&&covers(j,day));
+  if(here.length===1) openDrawer(null,null,here[0]);
+  else openDrawer(cell.dataset.room, day);
+});
+document.body.addEventListener("click",e=>{
+  const st=e.target.closest("[data-status]");
+  if(st && !e.target.closest("#sheet")) cycle(st.dataset.status);
+  const ed=e.target.closest("[data-edit]");
+  if(ed) openDrawer(null,null,jobs.find(j=>j.id===Number(ed.dataset.edit)));
+  const nav=e.target.closest("[data-view]");
+  if(nav) show(nav.dataset.view);
+});
+document.getElementById("addBtn").onclick=()=>openDrawer(rooms[0].id, start);
+document.getElementById("closeDrawer").onclick=closeDrawer;
+document.getElementById("cancel").onclick=closeDrawer;
+document.getElementById("mask").onclick=closeDrawer;
+document.getElementById("burger").onclick=()=>document.getElementById("side").classList.toggle("open");
+document.getElementById("today").onclick=()=>{start=today0();render()};
+document.getElementById("prev").onclick=()=>{start=addDays(start,-14);render()};
+document.getElementById("next").onclick=()=>{start=addDays(start,14);render()};
+document.getElementById("startPick").onchange=e=>{
+  const next=parse(e.target.value);
+  if(!e.target.value||Number.isNaN(next.getTime())){e.target.value=iso(start);return}
+  start=next;
+  render();
+};
+document.getElementById("showPm").onchange=e=>{showPm=e.target.checked;render()};
+document.getElementById("form").onsubmit=e=>{
+  e.preventDefault();
+  const item={
+    id:editId||++seq,
+    room:document.getElementById("fRoom").value,
+    type:document.getElementById("fType").value,
+    title:document.getElementById("fTitle").value.trim(),
+    who:document.getElementById("fWho").value.trim(),
+    start:document.getElementById("fStart").value,
+    end:document.getElementById("fEnd").value
+  };
+  if(parse(item.end)<parse(item.start)) item.end=item.start;
+  if(editId) jobs=jobs.map(j=>j.id===editId?item:j); else jobs.push(item);
+  closeDrawer(); render();
+};
+render();
+</script>
+</body>
+</html>

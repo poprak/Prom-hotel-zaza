@@ -1,0 +1,57 @@
+# Deploy the static site (repository root) to GitHub Pages.
+# This repository stores Git objects as SHA-256. actions/checkout runs
+# `git init` (SHA-1) and then fetches the commit id, which fails here with
+# "couldn't find remote ref <64-character sha>".
+name: Deploy static content to Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+# contents: read  — download the commit that triggered the run
+# pages + id-token — publish that artifact
+# actions: read   — deploy-pages can see the uploaded artifact
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 -b main .
+          git remote add origin "https://github.com/${{ github.repository }}"
+          git -c protocol.version=2 fetch --no-tags --prune --depth=1 origin "+${{ github.sha }}:refs/remotes/origin/main"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          test -f index.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Workspace is the repository root. The action omits .git and .github.
+          path: '.'
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
