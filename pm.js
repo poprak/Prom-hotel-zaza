@@ -26,6 +26,11 @@
     email: "อีเมล"
   };
   const OPEN = new Set(["รอดำเนินการ", "กำลังดำเนินการ"]);
+  // Cloudflare Turnstile site key (public key, ไม่เป็นความลับ). สร้างที่ Cloudflare
+  // Dashboard > Turnstile แล้วเพิ่มโดเมนที่ใช้จริงใน widget setting
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAG5T4cU3E7o17Y2k";
+  const TURNSTILE_VERIFY_FUNCTION = "turnstile-verify";
+  const TURNSTILE_TTL_MS = 5 * 60 * 1000;
 
   const ui = {
     view: "dashboard",
@@ -385,6 +390,7 @@
         return { found: true, name: asset.name, building: asset.building, floor: asset.floor, location_detail: asset.location_detail, category: asset.category, is_sample: asset.is_sample, history };
       },
       async publicReport(token, input) {
+        // fixture/ออฟไลน์: ไม่มีเซิร์ฟเวอร์ที่ต้องป้องกัน และไม่ไปถึง Supabase
         const asset = db.assets.find(item => item.public_token === token);
         if (!asset) throw new Error("ไม่พบอุปกรณ์จาก QR นี้");
         const name = input.reporter_name.trim().slice(0, 80);
@@ -613,11 +619,18 @@
         return data || { found: false };
       },
       async publicReport(token, input) {
+        const captchaToken = String(input.captcha_token || "");
+        if (!captchaToken) throw new Error("กรุณายืนยันว่าเป็นคนจริง");
+        const ipHash = await ipHashForReport();
+        // ตรวจสอบกับ Cloudflare ฝั่งเซิร์ฟเวอร์ก่อนถึงจะอนุญาตให้ insert
+        await verifyCaptcha(captchaToken);
         const { data, error } = await client().rpc("pm_public_report", {
           token,
           reporter_name: input.reporter_name,
           reporter_contact: input.reporter_contact,
-          detail: input.detail
+          detail: input.detail,
+          p_ip_hash: ipHash,
+          captcha_token: captchaToken
         });
         if (error) fail(error);
         return data || { ok: true };
@@ -1285,6 +1298,65 @@
     await reload();
   }
 
+  let turnstileWidgetId = null;
+  let turnstileToken = "";
+  let turnstileTokenDeadline = 0;
+  let turnstileLoader = null;
+
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (!turnstileLoader) {
+      turnstileLoader = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("โหลด Cloudflare Turnstile ไม่สำเร็จ"));
+        document.head.appendChild(script);
+      });
+    }
+    return turnstileLoader;
+  }
+
+  function resetTurnstile() {
+    if (turnstileWidgetId && window.turnstile) {
+      try { window.turnstile.reset(turnstileWidgetId); } catch (err) { /* widget ถูกลบแล้ว */ }
+    }
+    turnstileWidgetId = null;
+    turnstileToken = "";
+    turnstileTokenDeadline = 0;
+  }
+
+  async function renderTurnstile(container) {
+    if (!container) return;
+    if (!TURNSTILE_SITE_KEY) throw new Error("ยังไม่ได้ตั้งค่า Turnstile site key ใน pm.js");
+    await loadTurnstile();
+    resetTurnstile();
+    turnstileWidgetId = window.turnstile.render(container, {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: "auto",
+      callback: (token) => { turnstileToken = token; turnstileTokenDeadline = Date.now() + TURNSTILE_TTL_MS; },
+      "expired-callback": () => { turnstileToken = ""; turnstileTokenDeadline = 0; },
+      "error-callback": () => { turnstileToken = ""; turnstileTokenDeadline = 0; }
+    });
+  }
+
+  async function verifyCaptcha(token) {
+    const { data, error } = await app().client.functions.invoke(TURNSTILE_VERIFY_FUNCTION, { captcha_token: token });
+    if (error) throw new Error("ตรวจสอบความปลอดภัยไม่สำเร็จ กรุณาลองใหม่");
+    if (!data?.ok) throw new Error("การยืนยันความปลอดภัยไม่สำเร็จ กรุณาลองใหม่");
+  }
+
+  async function ipHashForReport() {
+    try {
+      const res = await fetch("https://api.ipify.org?format=json");
+      const data = await res.json();
+      const bytes = new TextEncoder().encode(data.ip || "");
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+    } catch (err) { return ""; }
+  }
+
   function showPublicMessage(html) {
     const body = $("publicAssetBody");
     if (body) body.innerHTML = `<div class="public-card">${html}<p style="margin-top:16px"><button type="button" class="link-btn" data-pm="public-login">เข้าสู่ระบบพนักงาน</button></p></div>`;
@@ -1302,7 +1374,11 @@
         return;
       }
       const history = Array.isArray(data.history) ? data.history : [];
-      showPublicMessage(`<p class="muted">${esc(data.category || "")}${data.is_sample ? " · ข้อมูลตัวอย่าง" : ""}</p><h1>${esc(data.name)}</h1><p>${esc(place(data))}</p><form id="publicReportForm"><h2>แจ้งซ่อม</h2><div class="field"><label for="publicName">ชื่อผู้แจ้ง</label><input id="publicName" required maxlength="80" autocomplete="name"></div><div class="field"><label for="publicContact">เบอร์โทร (ไม่บังคับ)</label><input id="publicContact" maxlength="40" inputmode="tel" autocomplete="tel"></div><div class="field"><label for="publicDetail">อาการ</label><textarea id="publicDetail" required minlength="3" maxlength="2000" placeholder="เช่น มีน้ำหยด และเปิดไม่เย็น"></textarea></div><button class="btn" id="publicSubmit" type="submit" style="width:100%">ส่งเรื่องให้ช่าง</button></form><section class="section"><h2>ประวัติล่าสุด</h2>${history.length ? history.map(item => `<div class="history-item"><strong>${esc(item.title)}</strong><div class="muted">${item.kind === "repair" ? "แจ้งซ่อม" : "บำรุงรักษา"} · ${esc(item.status)} · ${esc(item.completed_at ? formatStamp(item.completed_at) : (item.due_date ? formatDate(item.due_date) : formatStamp(item.created_at)))}</div></div>`).join("") : '<p class="muted">ยังไม่มีประวัติ</p>'}</section>`);
+      showPublicMessage(`<p class="muted">${esc(data.category || "")}${data.is_sample ? " · ข้อมูลตัวอย่าง" : ""}</p><h1>${esc(data.name)}</h1><p>${esc(place(data))}</p><form id="publicReportForm"><h2>แจ้งซ่อม</h2><div class="field"><label for="publicName">ชื่อผู้แจ้ง</label><input id="publicName" required maxlength="80" autocomplete="name"></div><div class="field"><label for="publicContact">เบอร์โทร (ไม่บังคับ)</label><input id="publicContact" maxlength="40" inputmode="tel" autocomplete="tel"></div><div class="field"><label for="publicDetail">อาการ</label><textarea id="publicDetail" required minlength="3" maxlength="2000" placeholder="เช่น มีน้ำหยด และเปิดไม่เย็น"></textarea></div><div class="field"><label for="publicCaptcha">ยืนยันว่าเป็นคนจริง</label><div id="publicCaptcha"></div><p class="muted" id="publicCaptchaHint" style="margin:6px 0 0;font-size:12px"></p></div><button class="btn" id="publicSubmit" type="submit" style="width:100%">ส่งเรื่องให้ช่าง</button></form><section class="section"><h2>ประวัติล่าสุด</h2>${history.length ? history.map(item => `<div class="history-item"><strong>${esc(item.title)}</strong><div class="muted">${item.kind === "repair" ? "แจ้งซ่อม" : "บำรุงรักษา"} · ${esc(item.status)} · ${esc(item.completed_at ? formatStamp(item.completed_at) : (item.due_date ? formatDate(item.due_date) : formatStamp(item.created_at)))}</div></div>`).join("") : '<p class="muted">ยังไม่มีประวัติ</p>'}</section>`);
+      renderTurnstile($("publicCaptcha")).catch(err => {
+        const hint = $("publicCaptchaHint");
+        if (hint) hint.textContent = err.message || "ไม่สามารถโหลดช่องยืนยันความปลอดภัยได้";
+      });
     } catch (err) {
       if (missingSchema(err)) showPublicMessage(`<h1>ยังเปิดแจ้งซ่อมไม่ได้</h1><p>ผู้ดูแลต้องรันไฟล์ migration <code>20261217150000_preventive_maintenance.sql</code> ใน Supabase ก่อน</p>`);
       else showPublicMessage(`<h1>โหลดไม่สำเร็จ</h1><p>${esc(human(err) || "ลองใหม่อีกครั้ง")}</p>`);
@@ -1315,14 +1391,21 @@
     const button = $("publicSubmit");
     if (button) button.disabled = true;
     try {
+      if (!turnstileToken || Date.now() >= turnstileTokenDeadline) {
+        resetTurnstile();
+        throw new Error("การยืนยันหมดอายุ กรุณายืนยันอีกครั้ง");
+      }
       await currentStore().publicReport(token, {
         reporter_name: $("publicName").value,
         reporter_contact: $("publicContact").value,
-        detail: $("publicDetail").value
+        detail: $("publicDetail").value,
+        captcha_token: turnstileToken
       });
+      resetTurnstile();
       showPublicMessage(`<h1>รับเรื่องแล้ว</h1><p>ช่างจะเห็นคำแจ้งซ่อมในใบงาน ไม่ต้องเข้าสู่ระบบเพื่อส่งเรื่องนี้</p>`);
     } catch (err) {
       if (button) button.disabled = false;
+      resetTurnstile();
       toast(human(err) || err.message || "ส่งเรื่องไม่สำเร็จ");
       const message = human(err) || err.message || "ส่งเรื่องไม่สำเร็จ";
       let note = $("publicError");
