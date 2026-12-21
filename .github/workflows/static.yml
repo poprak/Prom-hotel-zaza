@@ -1,5 +1,4 @@
 # Deploy the static site (repository root) to GitHub Pages.
-# The site is a single index.html at the repo root — there is no source/ directory.
 # This repository stores Git objects as SHA-256. actions/checkout runs
 # `git init` (SHA-1) and then fetches the commit id, which fails here with
 # "couldn't find remote ref <64-character sha>".
@@ -10,10 +9,9 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
-# contents: read  — checkout the commit that triggered the run
+# contents: read  — download the commit that triggered the run
 # pages + id-token — publish that artifact
-# actions: read   — deploy-pages can see the uploaded artifact (without it the
-#                   deploy step intermittently reports "No artifacts named github-pages")
+# actions: read   — deploy-pages can see the uploaded artifact
 permissions:
   contents: read
   pages: write

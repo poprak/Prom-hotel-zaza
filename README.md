@@ -55,7 +55,7 @@ where id = '<auth-user-uuid>';
 เวิร์กโฟลว์รันเมื่อมีการ push ขึ้น `main` หรือกดรันเองในแท็บ Actions
 
 1. Settings → Pages → Build and deployment → Source เป็น **GitHub Actions**
-2. เวิร์กโฟลว์ checkout คอมมิตที่ทริกเกอร์ แล้วอัปโหลดรากรีโป (`path: '.'`) ไม่ได้ใช้โฟลเดอร์ `source` (ไม่มีโฟลเดอร์นี้ในรีโป)
+2. เวิร์กโฟลว์ดึงคอมมิตที่ทริกเกอร์ด้วย `git init --object-format=sha256` แล้วอัปโหลดรากรีโป (`path: '.'`) รีโปนี้เก็บอ็อบเจกต์แบบ SHA-256 จึงใช้ `actions/checkout` ไม่ได้ และไม่มีโฟลเดอร์ `source`
 3. ขั้นตอน build กับ deploy แยก job เพื่อให้ขั้นตอน deploy เห็น artifact ชื่อ `github-pages`
 
 หลังสำเร็จ เว็บอยู่ที่ URL ใน environment `github-pages` โดยทั่วไปคือ `https://<user>.github.io/<repo>/`
